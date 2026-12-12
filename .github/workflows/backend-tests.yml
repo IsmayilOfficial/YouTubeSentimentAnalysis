@@ -1,0 +1,47 @@
+name: Project checks
+
+on:
+  push:
+    branches: [master, premium-redesign]
+  pull_request:
+    branches: [master, premium-redesign]
+
+jobs:
+  python-backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: Compile backend
+        run: python -m compileall -q youtube_insight tests
+      - name: Run backend tests
+        run: pytest -q
+
+  web-frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install web dependencies
+        run: npm install
+      - name: Run server unit tests
+        run: npm test
+      - name: Validate Docker Compose configuration
+        run: docker compose config --quiet
+      - name: Build production Docker images
+        run: docker compose build
+      - name: Type-check and build frontend
+        run: npm run build

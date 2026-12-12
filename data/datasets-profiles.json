@@ -1,0 +1,302 @@
+[
+  {
+    "id": "gaming",
+    "name": "Gaming Comments",
+    "category": "Gaming",
+    "kind": "category",
+    "filename": "Gaming_comments.csv",
+    "isSampleSlice": false,
+    "sourceNote": "Full category CSV from the source research project",
+    "summary": {
+      "total_comments": 10603,
+      "sentiment_counts": {
+        "positive": 4204,
+        "neutral": 3923,
+        "negative": 2476
+      },
+      "sentiment_percentages": {
+        "positive": 39.65,
+        "neutral": 37,
+        "negative": 23.35
+      },
+      "average_compound": 0.0939,
+      "engine": "VADER",
+      "language_note": "English-language lexical baseline; validate before using on multilingual or sarcastic text."
+    }
+  },
+  {
+    "id": "science-tech",
+    "name": "Science & Technology",
+    "category": "Science & Tech",
+    "kind": "category",
+    "filename": "S&TComments.csv",
+    "isSampleSlice": false,
+    "sourceNote": "Full category CSV; UTF-8 BOM and semicolon-delimited",
+    "summary": {
+      "total_comments": 17498,
+      "sentiment_counts": {
+        "positive": 7218,
+        "neutral": 8372,
+        "negative": 1908
+      },
+      "sentiment_percentages": {
+        "positive": 41.25,
+        "neutral": 47.85,
+        "negative": 10.9
+      },
+      "average_compound": 0.1774,
+      "engine": "VADER",
+      "language_note": "English-language lexical baseline; validate before using on multilingual or sarcastic text."
+    }
+  },
+  {
+    "id": "music",
+    "name": "Music Comments",
+    "category": "Music",
+    "kind": "category",
+    "filename": "music.csv",
+    "isSampleSlice": false,
+    "sourceNote": "Full category CSV with defensive delimiter recovery",
+    "summary": {
+      "total_comments": 13599,
+      "sentiment_counts": {
+        "positive": 5157,
+        "neutral": 7047,
+        "negative": 1395
+      },
+      "sentiment_percentages": {
+        "positive": 37.92,
+        "neutral": 51.82,
+        "negative": 10.26
+      },
+      "average_compound": 0.1665,
+      "engine": "VADER",
+      "language_note": "English-language lexical baseline; validate before using on multilingual or sarcastic text."
+    }
+  },
+  {
+    "id": "movies",
+    "name": "Movies & Film",
+    "category": "Movies",
+    "kind": "category",
+    "filename": "movies.csv",
+    "isSampleSlice": false,
+    "sourceNote": "Full category CSV; comment_text normalized",
+    "summary": {
+      "total_comments": 8579,
+      "sentiment_counts": {
+        "positive": 2997,
+        "neutral": 3957,
+        "negative": 1625
+      },
+      "sentiment_percentages": {
+        "positive": 34.93,
+        "neutral": 46.12,
+        "negative": 18.94
+      },
+      "average_compound": 0.0915,
+      "engine": "VADER",
+      "language_note": "English-language lexical baseline; validate before using on multilingual or sarcastic text."
+    }
+  },
+  {
+    "id": "pets-animals",
+    "name": "Pets & Animals",
+    "category": "Pets & Animals",
+    "kind": "category",
+    "filename": "Pets&AnimalsComments.csv",
+    "isSampleSlice": false,
+    "sourceNote": "Full category CSV; Comments header normalized",
+    "summary": {
+      "total_comments": 12963,
+      "sentiment_counts": {
+        "positive": 5191,
+        "neutral": 5635,
+        "negative": 2137
+      },
+      "sentiment_percentages": {
+        "positive": 40.04,
+        "neutral": 43.47,
+        "negative": 16.49
+      },
+      "average_compound": 0.1391,
+      "engine": "VADER",
+      "language_note": "English-language lexical baseline; validate before using on multilingual or sarcastic text."
+    }
+  },
+  {
+    "id": "cooking",
+    "name": "Cooking & Culinary",
+    "category": "Cooking",
+    "kind": "category",
+    "filename": "cooking_comments.csv",
+    "isSampleSlice": false,
+    "sourceNote": "Full category CSV; headerless comment column inferred",
+    "summary": {
+      "total_comments": 5712,
+      "sentiment_counts": {
+        "positive": 1848,
+        "neutral": 3162,
+        "negative": 702
+      },
+      "sentiment_percentages": {
+        "positive": 32.35,
+        "neutral": 55.36,
+        "negative": 12.29
+      },
+      "average_compound": 0.1237,
+      "engine": "VADER",
+      "language_note": "English-language lexical baseline; validate before using on multilingual or sarcastic text."
+    }
+  },
+  {
+    "id": "sports",
+    "name": "Sports & Fitness",
+    "category": "Sports",
+    "kind": "category",
+    "filename": "sport_comments.csv",
+    "isSampleSlice": false,
+    "sourceNote": "Full category CSV from the source research project",
+    "summary": {
+      "total_comments": 10560,
+      "sentiment_counts": {
+        "positive": 3822,
+        "neutral": 5266,
+        "negative": 1472
+      },
+      "sentiment_percentages": {
+        "positive": 36.19,
+        "neutral": 49.87,
+        "negative": 13.94
+      },
+      "average_compound": 0.1383,
+      "engine": "VADER",
+      "language_note": "English-language lexical baseline; validate before using on multilingual or sarcastic text."
+    }
+  },
+  {
+    "id": "travel",
+    "name": "Travel & Vlogs",
+    "category": "Travel",
+    "kind": "category",
+    "filename": "travel_comments.csv",
+    "isSampleSlice": false,
+    "sourceNote": "Full category CSV; CP1252 encoding recovered",
+    "summary": {
+      "total_comments": 10209,
+      "sentiment_counts": {
+        "positive": 5428,
+        "neutral": 3912,
+        "negative": 869
+      },
+      "sentiment_percentages": {
+        "positive": 53.17,
+        "neutral": 38.32,
+        "negative": 8.51
+      },
+      "average_compound": 0.2951,
+      "engine": "VADER",
+      "language_note": "English-language lexical baseline; validate before using on multilingual or sarcastic text."
+    }
+  },
+  {
+    "id": "people-blogs",
+    "name": "People & Blogs",
+    "category": "People & Blogs",
+    "kind": "category",
+    "filename": "People&Blogs.csv",
+    "isSampleSlice": false,
+    "sourceNote": "Full category CSV from the source research project",
+    "summary": {
+      "total_comments": 1467,
+      "sentiment_counts": {
+        "positive": 687,
+        "neutral": 609,
+        "negative": 171
+      },
+      "sentiment_percentages": {
+        "positive": 46.83,
+        "neutral": 41.51,
+        "negative": 11.66
+      },
+      "average_compound": 0.2137,
+      "engine": "VADER",
+      "language_note": "English-language lexical baseline; validate before using on multilingual or sarcastic text."
+    }
+  },
+  {
+    "id": "comedy",
+    "name": "Comedy",
+    "category": "Comedy",
+    "kind": "category",
+    "filename": "commedy_comment.csv",
+    "isSampleSlice": false,
+    "sourceNote": "Full category CSV from the source research project",
+    "summary": {
+      "total_comments": 517,
+      "sentiment_counts": {
+        "positive": 158,
+        "neutral": 277,
+        "negative": 82
+      },
+      "sentiment_percentages": {
+        "positive": 30.56,
+        "neutral": 53.58,
+        "negative": 15.86
+      },
+      "average_compound": 0.0788,
+      "engine": "VADER",
+      "language_note": "English-language lexical baseline; validate before using on multilingual or sarcastic text."
+    }
+  },
+  {
+    "id": "region-uk",
+    "name": "United Kingdom (Sample)",
+    "category": "UK Region",
+    "kind": "region",
+    "filename": "commentsUK.csv",
+    "isSampleSlice": true,
+    "sourceNote": "Sample slice: first 4,000 rows from the larger UK corpus",
+    "summary": {
+      "total_comments": 4000,
+      "sentiment_counts": {
+        "positive": 1888,
+        "neutral": 1308,
+        "negative": 804
+      },
+      "sentiment_percentages": {
+        "positive": 47.2,
+        "neutral": 32.7,
+        "negative": 20.1
+      },
+      "average_compound": 0.1878,
+      "engine": "VADER",
+      "language_note": "English-language lexical baseline; validate before using on multilingual or sarcastic text."
+    }
+  },
+  {
+    "id": "region-us",
+    "name": "United States (Sample)",
+    "category": "US Region",
+    "kind": "region",
+    "filename": "commentsUS.csv",
+    "isSampleSlice": true,
+    "sourceNote": "Sample slice: first 4,000 rows from the larger US corpus",
+    "summary": {
+      "total_comments": 4000,
+      "sentiment_counts": {
+        "positive": 1661,
+        "neutral": 1404,
+        "negative": 935
+      },
+      "sentiment_percentages": {
+        "positive": 41.52,
+        "neutral": 35.1,
+        "negative": 23.38
+      },
+      "average_compound": 0.1101,
+      "engine": "VADER",
+      "language_note": "English-language lexical baseline; validate before using on multilingual or sarcastic text."
+    }
+  }
+]
