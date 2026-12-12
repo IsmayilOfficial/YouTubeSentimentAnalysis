@@ -254,7 +254,7 @@
     "name": "United Kingdom (Sample)",
     "category": "UK Region",
     "kind": "region",
-    "filename": "commentsUK_sample.csv",
+    "filename": "commentsUK.csv",
     "isSampleSlice": true,
     "sourceNote": "Sample slice: first 4,000 rows from the larger UK corpus",
     "summary": {
@@ -279,7 +279,7 @@
     "name": "United States (Sample)",
     "category": "US Region",
     "kind": "region",
-    "filename": "commentsUS_sample.csv",
+    "filename": "commentsUS.csv",
     "isSampleSlice": true,
     "sourceNote": "Sample slice: first 4,000 rows from the larger US corpus",
     "summary": {
