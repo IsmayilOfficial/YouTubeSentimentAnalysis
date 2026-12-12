@@ -49,7 +49,7 @@ export function InsightsView({ mode, selectedId, onSelectId }: {
   if (error) return <section className="panel insights-panel"><div className="error-banner">{error}</div></section>;
   if (mode === 'explorer' && selected) return <div className="insights-stack">
     <section className="panel dataset-detail">
-      <div className="dataset-detail-head"><div><span className="result-kicker">DATASET PROFILE · {selected.kind.toUpperCase()}</span><h2>{selected.name}</h2><p>{selected.sourceNote}</p></div><button className="secondary-button small" onClick={() => onSelectId(selected.id)}>Selected dataset</button></div>
+      <div className="dataset-detail-head"><div><span className="result-kicker">DATASET PROFILE · {selected.kind.toUpperCase()}</span><h2>{selected.name}</h2><p>{selected.sourceNote}</p></div><a className="secondary-button small" href={`/api/datasets/${selected.id}/download`} download>Download source CSV</a></div>
       <div className="metrics-grid">
         <div className="metric-card"><div className="metric-top">COMMENTS PROFILED</div><div className="metric-value">{selected.summary.total_comments.toLocaleString()}</div><div className="metric-detail">Precomputed source snapshot</div></div>
         <div className="metric-card"><div className="metric-top">POSITIVE</div><div className="metric-value">{selected.summary.sentiment_percentages.positive.toFixed(1)}%</div><div className="metric-detail">{selected.summary.sentiment_counts.positive.toLocaleString()} comments</div></div>
