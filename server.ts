@@ -97,6 +97,25 @@ app.get('/api/datasets/:id', (req, res) => {
   }
 });
 
+
+app.get('/api/datasets/:id/download', (req, res) => {
+  try {
+    const profilesPath = path.resolve(process.cwd(), 'data', 'datasets-profiles.json');
+    const datasets = JSON.parse(fs.readFileSync(profilesPath, 'utf8')) as Array<{ id: string; filename: string }>;
+    const dataset = datasets.find((item) => item.id === req.params.id);
+    if (!dataset) return res.status(404).json({ error: 'Dataset not found.' });
+
+    const repositoryRoot = path.resolve(process.cwd());
+    const filePath = path.resolve(repositoryRoot, dataset.filename);
+    if (!filePath.startsWith(repositoryRoot + path.sep) || !fs.existsSync(filePath) || !fs.statSync(filePath).isFile()) {
+      return res.status(404).json({ error: 'The source CSV for this dataset is not available.' });
+    }
+    return res.download(filePath, path.basename(dataset.filename));
+  } catch (error) {
+    return res.status(500).json({ error: error instanceof Error ? error.message : 'Dataset download failed.' });
+  }
+});
+
 app.post('/api/analyze/gemini', async (req, res) => {
   try {
     const comments = req.body?.comments;
