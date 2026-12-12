@@ -61,6 +61,19 @@ npm start
 
 Set `FASTAPI_BACKEND_URL` to the reachable FastAPI origin when services run on different hosts.
 
+### Run the full production stack with Docker
+
+Docker Compose starts the Node web application and the Python API, waits for the backend health check, and connects the services on the internal Compose network.
+
+```bash
+cp .env.example .env
+# Optional: add your GEMINI_API_KEY to .env
+docker compose up --build -d
+```
+
+Open [http://localhost:3000](http://localhost:3000). To stop the stack, run `docker compose down`. Keep `.env` private; the Compose configuration passes the Gemini key only to the server container.
+
+
 ### Optional Gemini setup
 
 Add `GEMINI_API_KEY` to the server-side `.env` file to enable contextual analysis. Never expose this key through a `VITE_` variable or commit it to Git. Gemini requests are limited to 60 comments per batch; VADER remains available without a Gemini key.
