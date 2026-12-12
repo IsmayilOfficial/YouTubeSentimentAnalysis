@@ -7,6 +7,8 @@ import path from 'node:path';
 import os from 'node:os';
 import { randomUUID } from 'node:crypto';
 import { createServer as createViteServer } from 'vite';
+import { analyzeTextWithGemini } from './server/gemini.ts';
+import fs from 'node:fs';
 
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
@@ -51,6 +53,7 @@ app.get(['/health', '/api/health'], async (_req, res) => {
     service: 'youtube-insight-ai-web',
     backend: backend.connected ? backend.service : null,
     backendUrlConfigured: Boolean(FASTAPI_URL),
+    geminiConfigured: Boolean(process.env.GEMINI_API_KEY),
   });
 });
 
@@ -69,6 +72,46 @@ app.post(['/analyze/text', '/api/analyze/text'], async (req, res) => {
       error: 'Python analysis service is unavailable. Start the FastAPI backend and check FASTAPI_BACKEND_URL.',
       detail: error instanceof Error ? error.message : 'Upstream request failed.',
     });
+  }
+});
+
+
+app.get('/api/datasets', (_req, res) => {
+  try {
+    const profilesPath = path.resolve(process.cwd(), 'data', 'datasets-profiles.json');
+    const datasets = JSON.parse(fs.readFileSync(profilesPath, 'utf8'));
+    res.json({ datasets, source: 'bundled research benchmark snapshot' });
+  } catch (error) {
+    res.status(500).json({ error: error instanceof Error ? error.message : 'Dataset profiles are unavailable.' });
+  }
+});
+
+app.get('/api/datasets/:id', (req, res) => {
+  try {
+    const profilesPath = path.resolve(process.cwd(), 'data', 'datasets-profiles.json');
+    const datasets = JSON.parse(fs.readFileSync(profilesPath, 'utf8')) as Array<{ id: string }>;
+    const dataset = datasets.find((item) => item.id === req.params.id);
+    if (!dataset) return res.status(404).json({ error: 'Dataset not found.' });
+    return res.json({ dataset });
+  } catch (error) {
+    return res.status(500).json({ error: error instanceof Error ? error.message : 'Dataset profile is unavailable.' });
+  }
+});
+
+app.post('/api/analyze/gemini', async (req, res) => {
+  try {
+    const comments = req.body?.comments;
+    if (!Array.isArray(comments) || comments.length === 0) {
+      return res.status(422).json({ error: 'Provide a non-empty array of comments.' });
+    }
+    if (comments.length > 60) {
+      return res.status(422).json({ error: 'Gemini contextual analysis is limited to 60 comments per request.' });
+    }
+    const result = await analyzeTextWithGemini(comments.map((item: unknown) => String(item ?? '')));
+    return res.json(result);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Gemini analysis failed.';
+    return res.status(message.includes('GEMINI_API_KEY') ? 503 : 502).json({ error: message });
   }
 });
 
