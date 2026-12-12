@@ -1,24 +1,24 @@
 # YouTube Insight AI
 
-A premium, responsive workspace for exploring sentiment in YouTube comments. Development happens on `premium-redesign`; the original `master` branch and research datasets remain untouched.
+A premium, responsive workspace for analyzing YouTube comment sentiment. Development happens on `premium-redesign`; the original `master` branch remains untouched.
 
-## What's included
+## Product modules
 
-- **Web dashboard:** React + TypeScript + Vite, responsive layout, light/dark themes, sentiment charts, comment review, and JSON export.
-- **Text analysis:** submit up to 5,000 comments per request.
-- **CSV pipeline:** upload up to 50 MB; Node writes uploads to temporary disk storage and streams them to the Python API rather than buffering the complete upload in Node memory.
-- **Python analysis API:** FastAPI + pandas chunk processing + VADER with a bundled-lexicon fallback.
-- **CI:** GitHub Actions type-checks/builds the frontend and runs Python backend tests.
-- **Research continuity:** original notebooks and source datasets are retained in the repository.
+- **Overview dashboard:** real analysis results, sentiment distribution, searchable comment table, JSON export, and dark/light themes.
+- **Text analyzer:** VADER baseline for up to 5,000 comments per request, plus optional Gemini contextual analysis for up to 60 comments.
+- **CSV pipeline:** uploads up to 50 MB, streamed from Node's temporary disk storage to the Python API.
+- **Benchmarks:** compare 12 precomputed research profiles (10 category corpora and 2 regional sample slices).
+- **Dataset explorer:** inspect the selected profile's volume, sentiment split, source filename, and methodology notes.
 
 ## Architecture
 
 ```text
-React / Vite browser UI
+React + TypeScript + Vite
         |
         v
 Express server (port 3000)
-  - serves the production frontend
+  - dashboard and benchmark profile API
+  - optional Gemini contextual analysis
   - streams CSV uploads from temporary disk files
         |
         v
@@ -59,7 +59,15 @@ npm run build
 npm start
 ```
 
-Set `FASTAPI_BACKEND_URL` to the reachable FastAPI origin when the services run on different hosts. Keep API keys on the server and never commit `.env`.
+Set `FASTAPI_BACKEND_URL` to the reachable FastAPI origin when services run on different hosts.
+
+### Optional Gemini setup
+
+Add `GEMINI_API_KEY` to the server-side `.env` file to enable contextual analysis. Never expose this key through a `VITE_` variable or commit it to Git. Gemini requests are limited to 60 comments per batch; VADER remains available without a Gemini key.
+
+## Dataset benchmark notes
+
+The Benchmarks and Dataset Explorer modules use the precomputed profiles in `data/datasets-profiles.json`, restored from the supplied source archive. They show the original VADER benchmark snapshot and do not re-score raw comments or fetch live YouTube data. The UK and US entries are 4,000-row sample slices. VADER is an English-language lexical baseline and may misread sarcasm, idioms, and multilingual comments.
 
 ## Tests
 
@@ -70,19 +78,8 @@ cd ..
 npm run build
 ```
 
-GitHub Actions runs both checks on pushes and pull requests to `master` and `premium-redesign`.
+GitHub Actions runs the Python backend tests and frontend type-check/build on pushes and pull requests to `master` and `premium-redesign`.
 
-## Methodology
+## Privacy
 
-VADER is an English-language social-media sentiment baseline. It is not a validated multilingual model and should not be treated as a reliable sarcasm detector. The dashboard displays calculated results only; it does not invent sample metrics.
-
-## Next development milestones
-
-1. Bring the dataset explorer and benchmark views into the integrated web app.
-2. Add optional Gemini contextual analysis with explicit model and usage disclosure.
-3. Add export formats and paginated result retrieval for very large uploads.
-4. Consolidate the legacy notebooks around the shared methodology and add reproducible research environments.
-
-## Privacy and data
-
-Uploaded CSV files are temporarily written to the server's OS temp directory, streamed to FastAPI, and deleted after the request. Avoid uploading sensitive personal data. Large historical CSVs and notebooks are preserved as existing research assets.
+Uploaded CSV files are temporarily written to the server's OS temp directory, streamed to FastAPI, and deleted after the request. Gemini requests send only the submitted text comments to Google's Gemini API when that engine is selected. Avoid uploading sensitive personal data.
