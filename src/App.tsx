@@ -9,6 +9,7 @@ import {
   Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer,
   Tooltip, XAxis, YAxis,
 } from 'recharts';
+import { InsightsView } from './InsightsView';
 
 type Sentiment = 'positive' | 'neutral' | 'negative';
 type Summary = {
@@ -29,8 +30,8 @@ type ResultRow = {
   neutral: number;
   negative: number;
 };
-type Analysis = { summary: Summary; results?: ResultRow[]; filename?: string; schema?: Record<string, unknown> };
-type Page = 'overview' | 'text' | 'csv';
+type Analysis = { summary: Summary; results?: ResultRow[]; filename?: string; schema?: Record<string, unknown>; audience_takeaway?: string; model?: string };
+type Page = 'overview' | 'text' | 'csv' | 'benchmarks' | 'explorer';
 
 const COLORS: Record<Sentiment, string> = {
   positive: '#16a77a', neutral: '#8b93a7', negative: '#ef6575',
@@ -40,6 +41,8 @@ const nav: { id: Page; label: string; icon: typeof LayoutDashboard; hint: string
   { id: 'overview', label: 'Overview', icon: LayoutDashboard, hint: 'Workspace summary' },
   { id: 'text', label: 'Text analyzer', icon: WandSparkles, hint: 'Analyze comment batches' },
   { id: 'csv', label: 'CSV pipeline', icon: FileSpreadsheet, hint: 'Import large datasets' },
+  { id: 'benchmarks', label: 'Benchmarks', icon: BarChart3, hint: 'Compare 12 source datasets' },
+  { id: 'explorer', label: 'Dataset explorer', icon: FlaskConical, hint: 'Inspect dataset profiles' },
 ];
 
 function Metric({ label, value, detail, accent }: { label: string; value: string; detail: string; accent: string }) {
@@ -56,6 +59,8 @@ function App() {
     return saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
   });
   const [comments, setComments] = useState('');
+  const [engine, setEngine] = useState<'vader' | 'gemini'>('vader');
+  const [selectedDatasetId, setSelectedDatasetId] = useState('gaming');
   const [analysis, setAnalysis] = useState<Analysis | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -86,10 +91,11 @@ function App() {
   async function runTextAnalysis() {
     const list = comments.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
     if (!list.length) { setError('Paste at least one comment, one per line.'); return; }
-    if (list.length > 5000) { setError('The text analyzer accepts up to 5,000 comments per batch.'); return; }
+    const limit = engine === 'gemini' ? 60 : 5000;
+    if (list.length > limit) { setError(`${engine === 'gemini' ? 'Gemini contextual analysis' : 'VADER'} accepts up to ${limit.toLocaleString()} comments per request.`); return; }
     setLoading(true); setError('');
     try {
-      const response = await fetch('/api/analyze/text', {
+      const response = await fetch(engine === 'gemini' ? '/api/analyze/gemini' : '/api/analyze/text', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ comments: list }),
       });
@@ -148,8 +154,8 @@ function App() {
       <div className="content">
         <div className="page-heading">
           <div><div className="eyebrow"><Sparkles size={13} /> AUDIENCE INTELLIGENCE</div>
-            <h1>{page === 'overview' ? 'Understand your audience.' : page === 'text' ? 'Text analyzer' : 'CSV data pipeline'}</h1>
-            <p>{page === 'overview' ? 'Turn YouTube comments into clear, actionable sentiment signals.' : page === 'text' ? 'Run transparent sentiment analysis on a batch of YouTube comments.' : 'Upload a comment export and process it incrementally, without buffering the whole file in Node.'}</p>
+            <h1>{page === 'overview' ? 'Understand your audience.' : page === 'text' ? 'Text analyzer' : page === 'csv' ? 'CSV data pipeline' : page === 'benchmarks' ? 'Explore the benchmark corpus.' : 'Dataset explorer'}</h1>
+            <p>{page === 'overview' ? 'Turn YouTube comments into clear, actionable sentiment signals.' : page === 'text' ? 'Compare fast lexical scoring with contextual AI interpretation.' : page === 'csv' ? 'Upload a comment export and process it incrementally, without buffering the whole file in Node.' : page === 'benchmarks' ? 'Compare sentiment patterns across the 12 datasets bundled with the original research project.' : 'Inspect sentiment distribution, data provenance and coverage for a selected dataset.'}</p>
           </div>
           {page === 'overview' && <button className="primary-button" onClick={() => setPage('text')}><Plus size={16} /> New analysis</button>}
         </div>
@@ -157,9 +163,10 @@ function App() {
         {error && <div className="error-banner">{error}</div>}
 
         {page === 'text' && <section className="panel analyzer-panel">
-          <div className="panel-heading"><div><h2>Comment batch</h2><p>Paste comments below, one comment per line.</p></div><span className="soft-pill">MAX 5,000</span></div>
+          <div className="panel-heading"><div><h2>Comment batch</h2><p>Paste comments below, one comment per line.</p></div><span className="soft-pill">MAX {engine === 'gemini' ? '60' : '5,000'}</span></div>
+          <div className="engine-selector"><span>ANALYSIS ENGINE</span><div><button className={`secondary-button small engine-choice ${engine === 'vader' ? 'selected' : ''}`} onClick={() => setEngine('vader')}>VADER · baseline</button><button className={`secondary-button small engine-choice ${engine === 'gemini' ? 'selected' : ''}`} onClick={() => setEngine('gemini')}>Gemini · contextual AI</button></div></div>
           <textarea value={comments} onChange={(e) => setComments(e.target.value)} placeholder={'I love this video, very helpful!\nThe audio quality is terrible.\nThanks for sharing this tutorial.'} />
-          <div className="panel-footer"><span>{comments.split(/\r?\n/).filter((s) => s.trim()).length.toLocaleString()} comments detected</span><button className="primary-button" onClick={runTextAnalysis} disabled={loading}>{loading ? <LoaderCircle className="spin" size={16} /> : <WandSparkles size={16} />}{loading ? 'Analyzing…' : 'Analyze comments'}</button></div>
+          <div className="panel-footer"><span>{comments.split(/\r?\n/).filter((s) => s.trim()).length.toLocaleString()} comments detected</span><button className="primary-button" onClick={runTextAnalysis} disabled={loading}>{loading ? <LoaderCircle className="spin" size={16} /> : <WandSparkles size={16} />}{loading ? 'Analyzing…' : engine === 'gemini' ? 'Analyze with Gemini' : 'Analyze with VADER'}</button></div>
         </section>}
 
         {page === 'csv' && <section className="panel upload-panel">
@@ -169,6 +176,8 @@ function App() {
           <button className="primary-button" onClick={() => fileRef.current?.click()} disabled={loading}>{loading ? <LoaderCircle className="spin" size={16} /> : <FileSpreadsheet size={16} />}{loading ? 'Processing dataset…' : 'Choose CSV file'}</button>
           <div className="upload-footnote">Files are streamed through the Node proxy to the Python analysis service.</div>
         </section>}
+
+        {(page === 'benchmarks' || page === 'explorer') && <InsightsView mode={page} selectedId={selectedDatasetId} onSelectId={(id) => { setSelectedDatasetId(id); setPage('explorer'); }} />}
 
         {page === 'overview' && <>
           {!summary ? <section className="empty-state panel">
@@ -184,7 +193,7 @@ function App() {
               <Metric label="NEGATIVE SENTIMENT" value={`${summary.sentiment_percentages.negative.toFixed(1)}%`} detail={`${summary.sentiment_counts.negative.toLocaleString()} comments`} accent={COLORS.negative} />
             </div>
             <div className="charts-grid">
-              <section className="panel chart-panel"><div className="panel-heading"><div><h2>Sentiment distribution</h2><p>Share of analyzed comments by polarity</p></div><span className="soft-pill">VADER</span></div>
+              <section className="panel chart-panel"><div className="panel-heading"><div><h2>Sentiment distribution</h2><p>Share of analyzed comments by polarity</p></div><span className="soft-pill">{summary.engine}</span></div>
                 <div className="donut-wrap"><ResponsiveContainer width="100%" height={230}><PieChart><Pie data={pieData} dataKey="value" nameKey="name" innerRadius={66} outerRadius={91} paddingAngle={4} stroke="none">{pieData.map((d) => <Cell key={d.name} fill={d.color} />)}</Pie><Tooltip /></PieChart></ResponsiveContainer><div className="donut-center"><b>{summary.total_comments.toLocaleString()}</b><span>COMMENTS</span></div></div>
                 <div className="legend">{pieData.map((d) => <div key={d.name}><i style={{ background: d.color }} /><span>{d.name}</span><b>{summary.sentiment_percentages[d.name as Sentiment].toFixed(1)}%</b></div>)}</div>
               </section>
@@ -192,7 +201,7 @@ function App() {
                 <ResponsiveContainer width="100%" height={270}><BarChart data={pieData} margin={{ top: 20, right: 8, left: -18, bottom: 0 }}><CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--line)" /><XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: 'var(--muted)', fontSize: 12 }} /><YAxis axisLine={false} tickLine={false} tick={{ fill: 'var(--muted)', fontSize: 11 }} /><Tooltip cursor={{ fill: 'var(--surface-soft)' }} /><Bar dataKey="value" radius={[7, 7, 2, 2]}>{pieData.map((d) => <Cell key={d.name} fill={d.color} />)}</Bar></BarChart></ResponsiveContainer>
               </section>
             </div>
-            <section className="panel insight-strip"><div className="insight-icon"><FlaskConical size={18} /></div><div><b>Methodology & limitations</b><p>{summary.language_note} Average compound score: <strong>{summary.average_compound.toFixed(3)}</strong>. {summary.skipped_chunks ? `${summary.skipped_chunks} unusable CSV chunks were skipped.` : ''}</p></div></section>
+            <section className="panel insight-strip"><div className="insight-icon"><FlaskConical size={18} /></div><div><b>Methodology & limitations</b><p>{analysis.audience_takeaway ? <><strong>Gemini takeaway:</strong> {analysis.audience_takeaway} </> : null}{summary.language_note} Average compound score: <strong>{summary.average_compound.toFixed(3)}</strong>. {summary.skipped_chunks ? `${summary.skipped_chunks} unusable CSV chunks were skipped.` : ''}</p></div></section>
             {analysis.results && <section className="panel table-panel"><div className="panel-heading"><div><h2>Analyzed comments</h2><p>Search and review individual classifications</p></div><div className="search-box"><Search size={15} /><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search comments" /></div></div>
               <div className="table-scroll"><table><thead><tr><th>#</th><th>COMMENT</th><th>SENTIMENT</th><th>COMPOUND</th></tr></thead><tbody>{visibleRows.slice(0, 100).map((row) => <tr key={row.index}><td>{row.index}</td><td className="comment-cell">{row.comment}</td><td><span className={`sentiment-tag ${row.sentiment}`}>{row.sentiment}</span></td><td className="score-cell">{row.compound.toFixed(3)}</td></tr>)}</tbody></table></div><div className="table-note">Showing up to 100 text results{visibleRows.length > 100 ? ' · refine search to find a specific comment' : ''}.</div>
             </section>}
