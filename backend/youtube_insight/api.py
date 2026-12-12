@@ -1,7 +1,7 @@
 """FastAPI endpoints for YouTube Insight AI."""
 from __future__ import annotations
 
-import io
+from io import TextIOWrapper
 
 import pandas as pd
 from fastapi import FastAPI, File, HTTPException, UploadFile
@@ -38,18 +38,22 @@ def analyze_text(payload: TextRequest) -> dict:
 async def analyze_uploaded_csv(file: UploadFile = File(...)) -> dict:
     if not file.filename or not file.filename.lower().endswith(".csv"):
         raise HTTPException(status_code=400, detail="Please upload a .csv file.")
+    reader = None
     try:
-        raw = await file.read()
-        if not raw:
-            raise ValueError("The uploaded CSV is empty.")
-        # UTF-8 with BOM first; fall back to Windows-1252 for common exports.
+        file.file.seek(0)
+        reader = TextIOWrapper(file.file, encoding="utf-8-sig", newline="")
         try:
-            decoded = raw.decode("utf-8-sig")
+            summary = analyze_csv(reader)
         except UnicodeDecodeError:
-            decoded = raw.decode("cp1252")
-        summary = analyze_csv(io.StringIO(decoded))
+            # Retry common Windows-export encoding without loading the whole file.
+            reader.detach()
+            file.file.seek(0)
+            reader = TextIOWrapper(file.file, encoding="cp1252", newline="")
+            summary = analyze_csv(reader)
         return {"summary": summary}
     except (ValueError, pd.errors.ParserError, UnicodeError) as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     finally:
+        if reader is not None and not reader.closed:
+            reader.close()
         await file.close()
