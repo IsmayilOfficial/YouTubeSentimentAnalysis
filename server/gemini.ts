@@ -16,6 +16,39 @@ function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }
 
+export function parseGeminiResponse(
+  comments: string[],
+  responseText: string,
+): { audience_takeaway?: string; items: GeminiItem[] } {
+  let parsed: { audience_takeaway?: string; items?: GeminiItem[] };
+  try {
+    parsed = JSON.parse(responseText.trim()) as typeof parsed;
+  } catch {
+    throw new Error('Gemini returned an invalid JSON response. Please retry the analysis.');
+  }
+  if (!parsed || !Array.isArray(parsed.items)) {
+    throw new Error('Gemini returned no comment classifications. Please retry the analysis.');
+  }
+
+  const byIndex = new Map<number, GeminiItem>();
+  for (const item of parsed.items) {
+    if (!item || !Number.isInteger(item.index) || item.index < 1 || item.index > comments.length || byIndex.has(item.index)) {
+      throw new Error('Gemini returned duplicate or invalid comment indexes. No partial result was saved.');
+    }
+    if (!['positive', 'neutral', 'negative'].includes(item.sentiment)) {
+      throw new Error(`Gemini returned an unsupported sentiment for comment ${item.index}.`);
+    }
+    if (!Number.isFinite(item.compound_estimate) || !Number.isFinite(item.confidence)) {
+      throw new Error(`Gemini returned an invalid score for comment ${item.index}.`);
+    }
+    byIndex.set(item.index, item);
+  }
+  if (byIndex.size !== comments.length) {
+    throw new Error(`Gemini classified ${byIndex.size} of ${comments.length} comments. Please retry; incomplete results are not shown.`);
+  }
+  return { audience_takeaway: parsed.audience_takeaway, items: comments.map((_, index) => byIndex.get(index + 1)!) };
+}
+
 export async function analyzeTextWithGemini(comments: string[]) {
   const cleaned = comments.map((comment) => comment.trim()).filter(Boolean).slice(0, 60);
   if (!cleaned.length) throw new Error('Provide at least one non-empty comment.');
@@ -57,32 +90,8 @@ export async function analyzeTextWithGemini(comments: string[]) {
     },
   });
 
-  let parsed: { audience_takeaway?: string; items?: GeminiItem[] };
-  try {
-    parsed = JSON.parse((response.text || '').trim()) as typeof parsed;
-  } catch {
-    throw new Error('Gemini returned an invalid JSON response. Please retry the analysis.');
-  }
-  if (!Array.isArray(parsed.items)) {
-    throw new Error('Gemini returned no comment classifications. Please retry the analysis.');
-  }
-
-  const byIndex = new Map<number, GeminiItem>();
-  for (const item of parsed.items) {
-    if (!Number.isInteger(item.index) || item.index < 1 || item.index > cleaned.length || byIndex.has(item.index)) {
-      throw new Error('Gemini returned duplicate or invalid comment indexes. No partial result was saved.');
-    }
-    if (!['positive', 'neutral', 'negative'].includes(item.sentiment)) {
-      throw new Error(`Gemini returned an unsupported sentiment for comment ${item.index}.`);
-    }
-    if (!Number.isFinite(item.compound_estimate) || !Number.isFinite(item.confidence)) {
-      throw new Error(`Gemini returned an invalid score for comment ${item.index}.`);
-    }
-    byIndex.set(item.index, item);
-  }
-  if (byIndex.size !== cleaned.length) {
-    throw new Error(`Gemini classified ${byIndex.size} of ${cleaned.length} comments. Please retry; incomplete results are not shown.`);
-  }
+  const parsed = parseGeminiResponse(cleaned, response.text || '');
+  const byIndex = new Map(parsed.items.map((item) => [item.index, item]));
 
   const results = cleaned.map((comment, index) => {
     const item = byIndex.get(index + 1)!;
