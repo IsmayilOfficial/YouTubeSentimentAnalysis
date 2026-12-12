@@ -1,0 +1,15 @@
+.git
+.github
+node_modules
+dist
+coverage
+.venv
+venv
+__pycache__
+.pytest_cache
+.ipynb_checkpoints
+.env
+.env.*
+!.env.example
+.DS_Store
+npm-debug.log*
