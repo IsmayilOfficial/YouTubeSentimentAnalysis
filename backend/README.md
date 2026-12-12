@@ -14,13 +14,19 @@ Open `http://127.0.0.1:8000/docs` for the interactive API documentation.
 
 ## Endpoints
 
-- `GET /health` — service health.
-- `POST /analyze/text` — analyze a list of comments.
-- `POST /analyze/csv` — analyze a CSV export with chunked pandas reads.
+- `GET /health` — service health and active baseline engine.
+- `POST /analyze/text` — analyze a list of comments (up to 5,000).
+- `POST /analyze/csv` — analyze a CSV upload incrementally in chunks.
 
 The CSV pipeline accepts the historical column names `comment`, `comment_text`,
-`comments`, and `Comments`. VADER is an English-language baseline, not a
-multilingual model. The API does not fabricate demo metrics or infer timestamps.
+`comments`, and `Comments`. Text result rows include a stable 1-based
+`index`. Summary objects expose `engine`, `language_note`, and
+`skipped_chunks` consistently.
+
+VADER is an English-language social-media baseline, not a multilingual or
+sarcasm-detection model. The backend uses the NLTK lexicon when installed and
+falls back to the lexicon bundled with `vaderSentiment`; analysis does not
+attempt a runtime network download.
 
 ## Tests
 
