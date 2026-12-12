@@ -1,54 +1,88 @@
 # YouTube Insight AI
 
-A modern foundation for exploring sentiment in YouTube comments. This modernization is being developed on the `premium-redesign` branch; the original `master` branch and research datasets remain untouched.
+A premium, responsive workspace for exploring sentiment in YouTube comments. Development happens on `premium-redesign`; the original `master` branch and research datasets remain untouched.
 
-## Project direction
+## What's included
 
-- **Research continuity:** preserve the original CSV datasets and notebooks while gradually consolidating duplicated analysis code.
-- **Reusable analysis engine:** normalize historical comment-column names and provide consistent VADER sentiment labels.
-- **Large-file support:** process CSV data in chunks rather than loading entire datasets into pandas at once.
-- **Honest analytics:** expose real calculated counts and percentages; never substitute fabricated dashboard metrics.
-- **Clear limitations:** VADER is an English-language social-media baseline. It should not be treated as a validated multilingual or sarcasm-detection model.
+- **Web dashboard:** React + TypeScript + Vite, responsive layout, light/dark themes, sentiment charts, comment review, and JSON export.
+- **Text analysis:** submit up to 5,000 comments per request.
+- **CSV pipeline:** upload up to 50 MB; Node writes uploads to temporary disk storage and streams them to the Python API rather than buffering the complete upload in Node memory.
+- **Python analysis API:** FastAPI + pandas chunk processing + VADER with a bundled-lexicon fallback.
+- **CI:** GitHub Actions type-checks/builds the frontend and runs Python backend tests.
+- **Research continuity:** original notebooks and source datasets are retained in the repository.
 
-## Current implementation
+## Architecture
 
-The new API lives in `backend/`.
+```text
+React / Vite browser UI
+        |
+        v
+Express server (port 3000)
+  - serves the production frontend
+  - streams CSV uploads from temporary disk files
+        |
+        v
+FastAPI (port 8000)
+  - /health
+  - /analyze/text
+  - /analyze/csv (pandas chunks)
+```
 
-| Endpoint | Purpose |
-| --- | --- |
-| `GET /health` | API health check |
-| `POST /analyze/text` | Analyze a list of comments |
-| `POST /analyze/csv` | Analyze a CSV upload incrementally |
+## Run locally
 
-See [backend/README.md](backend/README.md) for installation, API usage, and tests.
+Use Node.js 20+ and Python 3.11+.
 
-## Run the backend
+**Terminal 1 — Python API**
 
 ```bash
 cd backend
 python -m venv .venv
 source .venv/bin/activate  # Windows: .venv\\Scripts\\activate
 pip install -r requirements.txt
-uvicorn youtube_insight.api:app --reload
+uvicorn youtube_insight.api:app --reload --port 8000
 ```
 
-Then open [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs).
+**Terminal 2 — web application**
 
-## Test
+```bash
+npm install
+cp .env.example .env
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000).
+
+For production:
+
+```bash
+npm run build
+npm start
+```
+
+Set `FASTAPI_BACKEND_URL` to the reachable FastAPI origin when the services run on different hosts. Keep API keys on the server and never commit `.env`.
+
+## Tests
 
 ```bash
 cd backend
-pytest
+pytest -q
+cd ..
+npm run build
 ```
 
-## Planned modernization
+GitHub Actions runs both checks on pushes and pull requests to `master` and `premium-redesign`.
 
-1. Consolidate the legacy notebooks around the shared analysis engine.
-2. Add dataset profiling, category comparisons, and exportable reports.
-3. Build the premium responsive dashboard with dark and light themes.
-4. Add optional transformer-based analysis behind an explicit model selection.
-5. Add integration tests and continuous integration before merging to `master`.
+## Methodology
 
-## Data and privacy
+VADER is an English-language social-media sentiment baseline. It is not a validated multilingual model and should not be treated as a reliable sarcasm detector. The dashboard displays calculated results only; it does not invent sample metrics.
 
-Do not commit secrets, API keys, or private user data. Large historical datasets remain in their existing locations; the dashboard should upload only the data required for an analysis.
+## Next development milestones
+
+1. Bring the dataset explorer and benchmark views into the integrated web app.
+2. Add optional Gemini contextual analysis with explicit model and usage disclosure.
+3. Add export formats and paginated result retrieval for very large uploads.
+4. Consolidate the legacy notebooks around the shared methodology and add reproducible research environments.
+
+## Privacy and data
+
+Uploaded CSV files are temporarily written to the server's OS temp directory, streamed to FastAPI, and deleted after the request. Avoid uploading sensitive personal data. Large historical CSVs and notebooks are preserved as existing research assets.
