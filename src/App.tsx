@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Activity, ArrowDownToLine, BarChart3, CheckCircle2, ChevronRight,
+  Activity, ArrowDownToLine, BarChart3, ChevronRight,
   CircleHelp, FileSpreadsheet, FlaskConical, LayoutDashboard, LoaderCircle,
-  Moon, PanelLeftClose, Plus, Search, Settings2, Sparkles, Sun, UploadCloud,
+  Moon, Plus, Search, Settings2, Sparkles, Sun, UploadCloud,
   WandSparkles, Youtube,
 } from 'lucide-react';
 import {
