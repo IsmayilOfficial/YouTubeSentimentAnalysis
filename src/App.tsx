@@ -29,6 +29,10 @@ type ResultRow = {
   positive: number;
   neutral: number;
   negative: number;
+  confidence?: number;
+  nuance_flag?: boolean;
+  nuance_note?: string;
+  topic?: string;
 };
 type Analysis = { summary: Summary; results?: ResultRow[]; filename?: string; schema?: Record<string, unknown>; audience_takeaway?: string; model?: string };
 type Page = 'overview' | 'text' | 'csv' | 'benchmarks' | 'explorer';
@@ -87,6 +91,17 @@ function App() {
   const visibleRows = (analysis?.results || []).filter((row) =>
     row.comment.toLowerCase().includes(query.toLowerCase()),
   );
+  const geminiRows = (analysis?.results || []).filter((row) => typeof row.confidence === 'number');
+  const averageConfidence = geminiRows.length
+    ? geminiRows.reduce((sum, row) => sum + (row.confidence || 0), 0) / geminiRows.length
+    : 0;
+  const nuancedCount = geminiRows.filter((row) => row.nuance_flag).length;
+  const topicCounts = geminiRows.reduce<Record<string, number>>((counts, row) => {
+    const topic = row.topic?.trim() || 'General';
+    counts[topic] = (counts[topic] || 0) + 1;
+    return counts;
+  }, {});
+  const topTopics = Object.entries(topicCounts).sort((a, b) => b[1] - a[1]).slice(0, 5);
 
   async function runTextAnalysis() {
     const list = comments.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
@@ -135,7 +150,7 @@ function App() {
         <item.icon size={17} /><span>{item.label}</span>{page === item.id && <ChevronRight size={15} className="nav-chevron" />}
       </button>)}</nav>
       <div className="sidebar-bottom">
-        <div className="engine-card"><div className="engine-icon"><Activity size={16} /></div><div><b>Analysis engine</b><span>VADER · English baseline</span></div><span className="online-dot" /></div>
+        <div className="engine-card"><div className="engine-icon"><Activity size={16} /></div><div><b>Analysis engine</b><span>{analysis?.model ? `Gemini · ${analysis.model}` : 'VADER · English baseline'}</span></div><span className="online-dot" /></div>
         <button className="nav-item muted"><Settings2 size={17} /><span>Settings</span></button>
         <div className="profile"><div className="avatar">YI</div><div><b>Insight workspace</b><span>Personal edition</span></div><CircleHelp size={16} /></div>
       </div>
@@ -192,6 +207,14 @@ function App() {
               <Metric label="NEUTRAL SENTIMENT" value={`${summary.sentiment_percentages.neutral.toFixed(1)}%`} detail={`${summary.sentiment_counts.neutral.toLocaleString()} comments`} accent={COLORS.neutral} />
               <Metric label="NEGATIVE SENTIMENT" value={`${summary.sentiment_percentages.negative.toFixed(1)}%`} detail={`${summary.sentiment_counts.negative.toLocaleString()} comments`} accent={COLORS.negative} />
             </div>
+            {analysis.model && <section className="panel gemini-insights">
+              <div className="panel-heading"><div><h2>Gemini contextual insights</h2><p>Confidence and nuance signals from the AI analysis</p></div><span className="soft-pill">{geminiRows.length} CLASSIFIED</span></div>
+              <div className="gemini-insight-grid">
+                <div><span>AVERAGE CONFIDENCE</span><b>{(averageConfidence * 100).toFixed(1)}%</b><div className="confidence-track"><i style={{ width: `${Math.max(0, Math.min(100, averageConfidence * 100))}%` }} /></div></div>
+                <div><span>NUANCED COMMENTS</span><b>{nuancedCount.toLocaleString()} <small>of {geminiRows.length}</small></b><p>Comments flagged for sarcasm, mixed tone or contextual ambiguity.</p></div>
+                <div><span>TOP DISCUSSION TOPICS</span><div className="topic-chips">{topTopics.length ? topTopics.map(([topic, count]) => <span key={topic}>{topic} <b>{count}</b></span>) : <small>No topic labels returned.</small>}</div></div>
+              </div>
+            </section>}
             <div className="charts-grid">
               <section className="panel chart-panel"><div className="panel-heading"><div><h2>Sentiment distribution</h2><p>Share of analyzed comments by polarity</p></div><span className="soft-pill">{summary.engine}</span></div>
                 <div className="donut-wrap"><ResponsiveContainer width="100%" height={230}><PieChart><Pie data={pieData} dataKey="value" nameKey="name" innerRadius={66} outerRadius={91} paddingAngle={4} stroke="none">{pieData.map((d) => <Cell key={d.name} fill={d.color} />)}</Pie><Tooltip /></PieChart></ResponsiveContainer><div className="donut-center"><b>{summary.total_comments.toLocaleString()}</b><span>COMMENTS</span></div></div>
@@ -203,7 +226,7 @@ function App() {
             </div>
             <section className="panel insight-strip"><div className="insight-icon"><FlaskConical size={18} /></div><div><b>Methodology & limitations</b><p>{analysis.audience_takeaway ? <><strong>Gemini takeaway:</strong> {analysis.audience_takeaway} </> : null}{summary.language_note} Average compound score: <strong>{summary.average_compound.toFixed(3)}</strong>. {summary.skipped_chunks ? `${summary.skipped_chunks} unusable CSV chunks were skipped.` : ''}</p></div></section>
             {analysis.results && <section className="panel table-panel"><div className="panel-heading"><div><h2>Analyzed comments</h2><p>Search and review individual classifications</p></div><div className="search-box"><Search size={15} /><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search comments" /></div></div>
-              <div className="table-scroll"><table><thead><tr><th>#</th><th>COMMENT</th><th>SENTIMENT</th><th>COMPOUND</th></tr></thead><tbody>{visibleRows.slice(0, 100).map((row) => <tr key={row.index}><td>{row.index}</td><td className="comment-cell">{row.comment}</td><td><span className={`sentiment-tag ${row.sentiment}`}>{row.sentiment}</span></td><td className="score-cell">{row.compound.toFixed(3)}</td></tr>)}</tbody></table></div><div className="table-note">Showing up to 100 text results{visibleRows.length > 100 ? ' · refine search to find a specific comment' : ''}.</div>
+              <div className="table-scroll"><table><thead><tr><th>#</th><th>COMMENT</th><th>SENTIMENT</th><th>COMPOUND</th>{analysis.model && <><th>CONFIDENCE</th><th>TOPIC</th><th>NUANCE</th></>}</tr></thead><tbody>{visibleRows.slice(0, 100).map((row) => <tr key={row.index}><td>{row.index}</td><td className="comment-cell">{row.comment}</td><td><span className={`sentiment-tag ${row.sentiment}`}>{row.sentiment}</span></td><td className="score-cell">{row.compound.toFixed(3)}</td>{analysis.model && <><td className="score-cell">{typeof row.confidence === 'number' ? `${(row.confidence * 100).toFixed(0)}%` : '—'}</td><td>{row.topic || 'General'}</td><td>{row.nuance_flag ? <span className="nuance-tag" title={row.nuance_note || 'Contextual nuance flagged'}>Review</span> : '—'}</td></>}</tr>)}</tbody></table></div><div className="table-note">Showing up to 100 text results{visibleRows.length > 100 ? ' · refine search to find a specific comment' : ''}.</div>
             </section>}
           </>}
         </>}
