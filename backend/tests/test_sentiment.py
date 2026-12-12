@@ -100,3 +100,22 @@ def test_api_health_and_validation_endpoints(monkeypatch):
     assert payload["results"][0]["index"] == 1
     assert payload["summary"]["engine"] == "VADER"
     assert payload["summary"]["language_note"]
+
+
+def test_csv_endpoint_returns_the_shared_summary_contract(monkeypatch):
+    expected = {
+        "total_comments": 1,
+        "sentiment_counts": {"positive": 1, "neutral": 0, "negative": 0},
+        "sentiment_percentages": {"positive": 100.0, "neutral": 0.0, "negative": 0.0},
+        "average_compound": 0.7,
+        "skipped_chunks": 0,
+        "engine": "VADER",
+        "language_note": "English baseline",
+    }
+    monkeypatch.setattr(api, "analyze_csv", lambda reader: expected)
+    response = TestClient(app).post(
+        "/analyze/csv",
+        files={"file": ("comments.csv", "comment\\nGreat video\\n", "text/csv")},
+    )
+    assert response.status_code == 200
+    assert response.json()["summary"] == expected
