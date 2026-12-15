@@ -2,7 +2,7 @@ name: Project checks
 
 on:
   push:
-    branches: [master, premium-redesign]
+    branches: [master, premium-redesign, 'feature/**']
   pull_request:
     branches: [master, premium-redesign]
 
