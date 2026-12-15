@@ -38,7 +38,7 @@ try {
     'It is okay, but I expected a little more detail.',
     'Amazing work! Please make another video like this.',
     'I disagree with the conclusion, but the discussion is interesting.'
-  ].join('\\n'));
+  ].join(String.fromCharCode(10)));
   await page.waitForTimeout(300);
   await capture('text-analysis.png');
   await page.getByRole('button', { name: 'Analyze with VADER' }).click();
@@ -60,7 +60,8 @@ try {
   await page.waitForTimeout(400);
   await capture('dataset-explorer.png');
 
-  const concat = frames.map((file) => `file '${file.replaceAll("'", "'\\''")}'\\nduration 1.4`).join('\\n') + `\\nfile '${frames.at(-1)}'\\n`;
+  const newline = String.fromCharCode(10);
+  const concat = frames.map((file) => `file '${file.replaceAll("'", "'\\''")}'${newline}duration 1.4`).join(newline) + `${newline}file '${frames.at(-1)}'${newline}`;
   const concatFile = path.join(output, 'frames.txt');
   await writeFile(concatFile, concat);
   const gif = spawnSync('ffmpeg', ['-y', '-f', 'concat', '-safe', '0', '-i', concatFile, '-vf', 'fps=10,scale=960:-1:flags=lanczos', '-loop', '0', path.join(output, 'demo.gif')], { stdio: 'inherit' });
