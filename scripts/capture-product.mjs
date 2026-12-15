@@ -24,12 +24,12 @@ try {
   await page.waitForTimeout(700);
   await capture('overview-light.png');
 
-  await page.getByRole('button', { name: 'Switch to dark theme' }).click();
+  await page.locator('button[title="Switch to dark theme"]').click();
   await page.waitForTimeout(300);
   await capture('overview-dark.png');
 
-  await page.getByRole('button', { name: 'Switch to light theme' }).click();
-  await page.getByRole('button', { name: 'Text analyzer' }).click();
+  await page.locator('button[title="Switch to light theme"]').click();
+  await page.locator('.nav-item').filter({ hasText: 'Text analyzer' }).click();
   const textarea = page.locator('textarea');
   await textarea.fill([
     'I love this video, the explanation was clear and genuinely helpful!',
@@ -46,16 +46,16 @@ try {
   await page.waitForTimeout(700);
   await capture('analysis-results.png');
 
-  await page.getByRole('button', { name: 'CSV pipeline' }).click();
+  await page.locator('.nav-item').filter({ hasText: 'CSV pipeline' }).click();
   await page.waitForTimeout(300);
   await capture('csv-pipeline.png');
 
-  await page.getByRole('button', { name: 'Benchmarks' }).click();
+  await page.locator('.nav-item').filter({ hasText: 'Benchmarks' }).click();
   await page.getByText('Dataset benchmarks').waitFor({ timeout: 20_000 });
   await page.waitForTimeout(500);
   await capture('benchmarks.png');
 
-  await page.getByRole('button', { name: /Gaming Comments/ }).click();
+  await page.locator('.benchmark-row').filter({ hasText: 'Gaming' }).click();
   await page.getByText('Sentiment composition').waitFor({ timeout: 20_000 });
   await page.waitForTimeout(400);
   await capture('dataset-explorer.png');
