@@ -75,6 +75,29 @@ app.post(['/analyze/text', '/api/analyze/text'], async (req, res) => {
 });
 
 
+app.get('/api/youtube/status', async (_req, res) => {
+  try {
+    const response = await fetch(`${FASTAPI_URL}/youtube/status`, { signal: AbortSignal.timeout(5000) });
+    const body = await response.json();
+    return res.status(response.status).json(body);
+  } catch { return res.status(503).json({ configured: false, error: 'Python API is unavailable.' }); }
+});
+
+for (const action of ['search', 'analyze'] as const) {
+  app.post(`/api/youtube/${action}`, async (req, res) => {
+    try {
+      const response = await fetch(`${FASTAPI_URL}/youtube/${action}`, {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(req.body), signal: AbortSignal.timeout(90_000),
+      });
+      const body = await response.json();
+      return res.status(response.status).json(body);
+    } catch (error) {
+      return res.status(503).json({ error: 'YouTube analysis service is unavailable.', detail: error instanceof Error ? error.message : 'Upstream request failed.' });
+    }
+  });
+}
+
 app.get('/api/datasets', (_req, res) => {
   try {
     const profilesPath = path.resolve(process.cwd(), 'data', 'datasets-profiles.json');
