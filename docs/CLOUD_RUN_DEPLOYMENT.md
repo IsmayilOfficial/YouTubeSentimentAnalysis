@@ -17,8 +17,9 @@ Use the Google account that owns the `youtube-insight-ai` project.
 
 1. Confirm the project has an active billing account. Cloud Run/Cloud Build may require
    billing to be attached even when usage fits within free allowances.
-2. Enable Cloud Run, Artifact Registry, Cloud Build, Secret Manager, and IAM
-   Credentials APIs. The deploy workflow also enables the first four automatically.
+2. Enable Cloud Run, Artifact Registry, Cloud Build, Secret Manager, Security Token Service, and IAM
+   Credentials APIs. The deploy workflow enables Cloud Run, Artifact Registry, Cloud Build,
+   and Secret Manager automatically; enable STS and IAM Credentials for WIF before the first run.
 3. In **Security → Secret Manager**, create a secret named `youtube-api-key`.
    Add a new version containing the newly rotated, YouTube-Data-API-v3-restricted key.
    Do not put the key in Git, a Vite variable, or a workflow file.
@@ -30,12 +31,11 @@ Use the Google account that owns the `youtube-insight-ai` project.
    - Cloud Build Editor
    - Service Account User
    - Service Usage Admin (only if the workflow must enable APIs)
-   - Secret Manager Secret Accessor (for the Cloud Run runtime identity, not merely
-     the deploy identity)
 6. Set the Cloud Run runtime service identity to a dedicated service account that has
-   **Secret Manager Secret Accessor** on the `youtube-api-key` secret. In the initial
-   deployment, the default Compute service account can be used if it is granted that
-   secret-level permission. Do not grant project-wide Owner.
+   **Secret Manager Secret Accessor** on the `youtube-api-key` secret. The deploy service
+   account also needs **Service Account User** on that runtime identity. The workflow
+   currently uses the project's default Compute service identity; grant that identity
+   secret-level access before deployment. Do not grant project-wide Owner.
 7. Configure GitHub Actions Workload Identity Federation (WIF) for this repository,
    allowing only `IsmayilOfficial/YouTubeSentimentAnalysis` and the `master` ref
    (or the repository's GitHub Actions environment) to impersonate the deploy service
