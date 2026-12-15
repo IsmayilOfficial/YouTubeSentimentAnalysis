@@ -10,6 +10,7 @@ import {
   Tooltip, XAxis, YAxis,
 } from 'recharts';
 import { InsightsView } from './InsightsView';
+import { YouTubeView } from './YouTubeView';
 
 type Sentiment = 'positive' | 'neutral' | 'negative';
 type Summary = {
@@ -35,7 +36,7 @@ type ResultRow = {
   topic?: string;
 };
 type Analysis = { summary: Summary; results?: ResultRow[]; filename?: string; schema?: Record<string, unknown>; audience_takeaway?: string; model?: string };
-type Page = 'overview' | 'text' | 'csv' | 'benchmarks' | 'explorer';
+type Page = 'overview' | 'text' | 'csv' | 'youtube' | 'benchmarks' | 'explorer';
 
 const COLORS: Record<Sentiment, string> = {
   positive: '#16a77a', neutral: '#8b93a7', negative: '#ef6575',
@@ -45,6 +46,7 @@ const nav: { id: Page; label: string; icon: typeof LayoutDashboard; hint: string
   { id: 'overview', label: 'Overview', icon: LayoutDashboard, hint: 'Workspace summary' },
   { id: 'text', label: 'Text analyzer', icon: WandSparkles, hint: 'Analyze comment batches' },
   { id: 'csv', label: 'CSV pipeline', icon: FileSpreadsheet, hint: 'Import large datasets' },
+  { id: 'youtube', label: 'Live YouTube', icon: Youtube, hint: 'Search real videos and comments' },
   { id: 'benchmarks', label: 'Benchmarks', icon: BarChart3, hint: 'Compare 12 source datasets' },
   { id: 'explorer', label: 'Dataset explorer', icon: FlaskConical, hint: 'Inspect dataset profiles' },
 ];
@@ -169,8 +171,8 @@ function App() {
       <div className="content">
         <div className="page-heading">
           <div><div className="eyebrow"><Sparkles size={13} /> AUDIENCE INTELLIGENCE</div>
-            <h1>{page === 'overview' ? 'Understand your audience.' : page === 'text' ? 'Text analyzer' : page === 'csv' ? 'CSV data pipeline' : page === 'benchmarks' ? 'Explore the benchmark corpus.' : 'Dataset explorer'}</h1>
-            <p>{page === 'overview' ? 'Turn YouTube comments into clear, actionable sentiment signals.' : page === 'text' ? 'Compare fast lexical scoring with contextual AI interpretation.' : page === 'csv' ? 'Upload a comment export and process it incrementally, without buffering the whole file in Node.' : page === 'benchmarks' ? 'Compare sentiment patterns across the 12 datasets bundled with the original research project.' : 'Inspect sentiment distribution, data provenance and coverage for a selected dataset.'}</p>
+            <h1>{page === 'overview' ? 'Understand your audience.' : page === 'text' ? 'Text analyzer' : page === 'csv' ? 'CSV data pipeline' : page === 'youtube' ? 'Analyze real YouTube videos.' : page === 'benchmarks' ? 'Explore the benchmark corpus.' : 'Dataset explorer'}</h1>
+            <p>{page === 'overview' ? 'Turn YouTube comments into clear, actionable sentiment signals.' : page === 'text' ? 'Compare fast lexical scoring with contextual AI interpretation.' : page === 'csv' ? 'Upload a comment export and process it incrementally, without buffering the whole file in Node.' : page === 'youtube' ? 'Search public videos and analyze their live comment data.' : page === 'benchmarks' ? 'Compare sentiment patterns across the 12 datasets bundled with the original research project.' : 'Inspect sentiment distribution, data provenance and coverage for a selected dataset.'}</p>
           </div>
           {page === 'overview' && <button className="primary-button" onClick={() => setPage('text')}><Plus size={16} /> New analysis</button>}
         </div>
@@ -191,6 +193,8 @@ function App() {
           <button className="primary-button" onClick={() => fileRef.current?.click()} disabled={loading}>{loading ? <LoaderCircle className="spin" size={16} /> : <FileSpreadsheet size={16} />}{loading ? 'Processing dataset…' : 'Choose CSV file'}</button>
           <div className="upload-footnote">Files are streamed through the Node proxy to the Python analysis service.</div>
         </section>}
+
+        {page === 'youtube' && <YouTubeView onAnalyzed={(payload) => { setAnalysis({ ...payload, filename: payload.video.title }); setPage('overview'); setQuery(''); }} />}
 
         {(page === 'benchmarks' || page === 'explorer') && <InsightsView mode={page} selectedId={selectedDatasetId} onSelectId={(id) => { setSelectedDatasetId(id); setPage('explorer'); }} />}
 

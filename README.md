@@ -4,7 +4,7 @@
 
 ### Understand the audience behind every comment.
 
-**An open-source sentiment analysis workspace for YouTube comment datasets.** Explore sentiment patterns, compare research benchmarks, analyze pasted comments with VADER or optional Gemini context, and process CSV files through a Python API.
+**An open-source sentiment analysis workspace for YouTube comment datasets.** Explore sentiment patterns, search live public YouTube videos, analyze real comment threads, compare research benchmarks, analyze pasted comments with VADER or optional Gemini context, and process CSV files through a Python API.
 
 [![Python](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![Node.js](https://img.shields.io/badge/Node.js-20.11+-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
@@ -29,6 +29,7 @@ YouTube Insight AI turns comment text into structured sentiment signals. Use the
 | **Overview** | Review the latest analysis, sentiment distribution, comment-level results, and exportable data. |
 | **Text analyzer** | Paste comments (one per line) and run VADER or optional Gemini contextual analysis. |
 | **CSV pipeline** | Upload a CSV for chunked Python analysis through a disk-backed streaming proxy. |
+| **Live YouTube** | Search public videos with YouTube Data API v3 and analyze up to 100 retrievable top-level comments per video. |
 | **Benchmarks** | Compare 10 category corpora and 2 regional sample profiles from the historical research archive. |
 | **Dataset explorer** | Inspect methodology and download the original source CSV for each profile. |
 
@@ -36,6 +37,7 @@ YouTube Insight AI turns comment text into structured sentiment signals. Use the
 
 - **Two analysis modes.** VADER provides a fast, deterministic English-language lexical baseline. Gemini is an optional contextual model path for sarcasm, slang, nuance, and topic estimates.
 - **Comment-level results.** Inspect individual classifications, compound scores, and (for Gemini) confidence, nuance notes, and topic labels.
+- **Live YouTube ingestion.** Search public videos, retrieve metadata and comment threads through YouTube Data API v3, then run the comments through the existing VADER pipeline. API credentials remain server-side.
 - **Large CSV workflow.** Uploads are written to a temporary file, streamed to the Python service, processed in chunks, and cleaned up after the request.
 - **Research benchmark explorer.** Browse 12 bundled profiles with precomputed sentiment snapshots and source CSV downloads.
 - **Search and export.** Filter result comments and export the current analysis as JSON.
@@ -44,13 +46,14 @@ YouTube Insight AI turns comment text into structured sentiment signals. Use the
 
 ## Product tour
 
-The current interface has five workspaces:
+The current interface has six workspaces:
 
 1. **Overview** — analysis summary and result review.
 2. **Text analyzer** — submit a newline-separated comment batch.
 3. **CSV pipeline** — upload a CSV file.
-4. **Benchmarks** — compare the bundled research profiles.
-5. **Dataset explorer** — inspect a profile and download its source data.
+4. **Live YouTube** — search videos and analyze live public comments.
+5. **Benchmarks** — compare the bundled research profiles.
+6. **Dataset explorer** — inspect a profile and download its source data.
 
 > **Screenshots and demo video:** real application captures are intentionally not fabricated. Follow [the screenshot capture guide](docs/SCREENSHOTS.md) to run the project and create reproducible screenshots/GIFs from the actual interface. Contributions of verified captures are welcome.
 
@@ -77,8 +80,9 @@ flowchart TB
 | --- | --- |
 | React + Vite | Dashboard, input workflows, charts, result filtering, benchmark explorer |
 | Express | Browser-facing routes, health aggregation, Gemini gateway, upload proxy, static hosting |
-| FastAPI | Request validation, text and CSV analysis endpoints |
+| FastAPI | Request validation, text and CSV analysis endpoints, YouTube ingestion and analysis |
 | Sentiment pipeline | Comment normalization, VADER scoring, chunk aggregation |
+| YouTube Data API client | Public video search, metadata, comment retrieval, quota-aware error messages |
 | Gemini integration | Optional contextual interpretation and strict response validation |
 | Research archive | Original CSV corpora, Jupyter notebooks, and R analysis |
 
@@ -103,6 +107,7 @@ The regional profiles are documented 4,000-row sample slices. Treat comparisons 
 - Python 3.11+
 - npm
 - Optional: Docker Compose
+- Optional: a Google Cloud project with YouTube Data API v3 enabled and a restricted API key
 - Optional: Gemini API key
 
 ### 1. Start the Python API
@@ -145,11 +150,25 @@ GEMINI_API_KEY=your_key_here
 
 Never put the key in a `VITE_*` variable or commit it. VADER works without Gemini.
 
+### Live YouTube search and comments
+
+1. In [Google Cloud Console](https://console.cloud.google.com/), create or select a project and enable **YouTube Data API v3**.
+2. Create an API key and restrict it to the YouTube Data API v3. Public video search, metadata, and public comments use an API key; private channel/account data is not requested.
+3. Add the key to the server-side `.env` file:
+
+```dotenv
+YOUTUBE_API_KEY=your_restricted_key_here
+```
+
+4. Restart the application. Open **Live YouTube**, search for a topic or creator, then choose **Analyze comments** on a result.
+
+The integration retrieves up to 100 top-level comments per video. Search requests consume YouTube's separate `search.list` quota; avoid repeated broad searches. Videos with disabled or unavailable comments cannot be analyzed. The API key is only read by the Python backend and is never sent to the browser.
+
 ## Docker deployment
 
 ```bash
 cp .env.example .env
-# Add GEMINI_API_KEY only if Gemini analysis is needed.
+# Add YOUTUBE_API_KEY for Live YouTube; GEMINI_API_KEY is optional.
 docker compose up --build -d
 ```
 
