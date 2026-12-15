@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Eye, LoaderCircle, MessageCircle, Search, ThumbsUp, Youtube } from 'lucide-react';
+import { Eye, LoaderCircle, MessageCircle, Search, Youtube } from 'lucide-react';
 
 type Video = { video_id: string; title: string; description: string; channel_title: string; published_at: string; thumbnail?: string; url: string };
 type AnalysisPayload = { summary: any; results: any[]; video: { title: string; url: string }; source: string; comments_retrieved: number };
