@@ -4,7 +4,7 @@
     "name": "Gaming Comments",
     "category": "Gaming",
     "kind": "category",
-    "filename": "Gaming_comments.csv",
+    "filename": "research/archive/Gaming_comments.csv",
     "isSampleSlice": false,
     "sourceNote": "Full category CSV from the source research project",
     "summary": {
@@ -29,7 +29,7 @@
     "name": "Science & Technology",
     "category": "Science & Tech",
     "kind": "category",
-    "filename": "S&TComments.csv",
+    "filename": "research/archive/S&TComments.csv",
     "isSampleSlice": false,
     "sourceNote": "Full category CSV; UTF-8 BOM and semicolon-delimited",
     "summary": {
@@ -54,7 +54,7 @@
     "name": "Music Comments",
     "category": "Music",
     "kind": "category",
-    "filename": "music.csv",
+    "filename": "research/archive/music.csv",
     "isSampleSlice": false,
     "sourceNote": "Full category CSV with defensive delimiter recovery",
     "summary": {
@@ -79,7 +79,7 @@
     "name": "Movies & Film",
     "category": "Movies",
     "kind": "category",
-    "filename": "movies.csv",
+    "filename": "research/archive/movies.csv",
     "isSampleSlice": false,
     "sourceNote": "Full category CSV; comment_text normalized",
     "summary": {
@@ -104,7 +104,7 @@
     "name": "Pets & Animals",
     "category": "Pets & Animals",
     "kind": "category",
-    "filename": "Pets&AnimalsComments.csv",
+    "filename": "research/archive/Pets&AnimalsComments.csv",
     "isSampleSlice": false,
     "sourceNote": "Full category CSV; Comments header normalized",
     "summary": {
@@ -129,7 +129,7 @@
     "name": "Cooking & Culinary",
     "category": "Cooking",
     "kind": "category",
-    "filename": "cooking_comments.csv",
+    "filename": "research/archive/cooking_comments.csv",
     "isSampleSlice": false,
     "sourceNote": "Full category CSV; headerless comment column inferred",
     "summary": {
@@ -154,7 +154,7 @@
     "name": "Sports & Fitness",
     "category": "Sports",
     "kind": "category",
-    "filename": "sport_comments.csv",
+    "filename": "research/archive/sport_comments.csv",
     "isSampleSlice": false,
     "sourceNote": "Full category CSV from the source research project",
     "summary": {
@@ -179,7 +179,7 @@
     "name": "Travel & Vlogs",
     "category": "Travel",
     "kind": "category",
-    "filename": "travel_comments.csv",
+    "filename": "research/archive/travel_comments.csv",
     "isSampleSlice": false,
     "sourceNote": "Full category CSV; CP1252 encoding recovered",
     "summary": {
@@ -204,7 +204,7 @@
     "name": "People & Blogs",
     "category": "People & Blogs",
     "kind": "category",
-    "filename": "People&Blogs.csv",
+    "filename": "research/archive/People&Blogs.csv",
     "isSampleSlice": false,
     "sourceNote": "Full category CSV from the source research project",
     "summary": {
@@ -229,7 +229,7 @@
     "name": "Comedy",
     "category": "Comedy",
     "kind": "category",
-    "filename": "commedy_comment.csv",
+    "filename": "research/archive/commedy_comment.csv",
     "isSampleSlice": false,
     "sourceNote": "Full category CSV from the source research project",
     "summary": {
@@ -254,7 +254,7 @@
     "name": "United Kingdom (Sample)",
     "category": "UK Region",
     "kind": "region",
-    "filename": "commentsUK.csv",
+    "filename": "research/archive/commentsUK.csv",
     "isSampleSlice": true,
     "sourceNote": "Sample slice: first 4,000 rows from the larger UK corpus",
     "summary": {
@@ -279,7 +279,7 @@
     "name": "United States (Sample)",
     "category": "US Region",
     "kind": "region",
-    "filename": "commentsUS.csv",
+    "filename": "research/archive/commentsUS.csv",
     "isSampleSlice": true,
     "sourceNote": "Sample slice: first 4,000 rows from the larger US corpus",
     "summary": {

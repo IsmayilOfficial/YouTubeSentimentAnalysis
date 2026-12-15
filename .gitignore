@@ -20,3 +20,14 @@ yarn-debug.log*
 
 # Temporary upload storage
 youtube-insight-uploads/
+
+# R / RStudio local state
+.Rhistory
+.RData
+.Rproj.user/
+*.Rproj
+
+# OS/editor noise
+.DS_Store?
+.idea/
+.vscode/
