@@ -35,17 +35,11 @@ FastAPI (backend/youtube_insight/api.py)
 
 ## Important file-path contract
 
-The benchmark metadata stores each downloadable CSV as a repository-relative filename. The download route in `server.ts` resolves that filename from the repository root.
+The benchmark metadata stores each downloadable CSV as a repository-relative filename under `research/archive/`. The download route in `server.ts` resolves that filename from the repository root and rejects paths that escape the repository.
 
-Consequently, moving a source CSV is a coordinated change:
+The 12 profile filenames already point to the archived source files. The historical notebooks and their original root-level CSV siblings were moved together, preserving their relative filenames. The nested R project was also moved intact so its neighboring input files remain available.
 
-1. Move the file while preserving its contents.
-2. Update the matching `filename` in `data/datasets-profiles.json`.
-3. Update any notebook, R Markdown, or script that reads the old relative path.
-4. Update the download route only if the new storage convention requires it.
-5. Verify every profile download and run the application tests.
-
-Do not move these files as a cosmetic-only cleanup.
+If a future change moves an archived source file, update its profile filename and every notebook/R script dependency in the same change, then verify all 12 profile downloads. Regression coverage lives in `backend/tests/test_dataset_archive.py`.
 
 ## Request flows
 

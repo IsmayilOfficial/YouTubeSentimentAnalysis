@@ -2,68 +2,108 @@
 
 # YouTube Insight AI
 
-### Turn YouTube comments into understandable audience intelligence.
+### Understand the audience behind every comment.
 
-A full-stack workspace for sentiment analysis, research benchmarks, and contextual AI review of YouTube comments.
+**An open-source sentiment analysis workspace for YouTube comment datasets.** Explore sentiment patterns, compare research benchmarks, analyze pasted comments with VADER or optional Gemini context, and process CSV files through a Python API.
 
 [![Python](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![Node.js](https://img.shields.io/badge/Node.js-20.11+-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 [![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=20232A)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![FastAPI](https://img.shields.io/badge/API-FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![Docker](https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-API-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Docker](https://img.shields.io/badge/Docker-Compose-ready-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
+[![CI](https://github.com/IsmayilOfficial/YouTubeSentimentAnalysis/actions/workflows/backend-tests.yml/badge.svg?branch=master)](https://github.com/IsmayilOfficial/YouTubeSentimentAnalysis/actions/workflows/backend-tests.yml)
+
+[Features](#features) · [Architecture](#architecture) · [Quick start](#quick-start) · [Benchmarks](#research-benchmarks) · [Documentation](#documentation)
 
 </div>
 
 ---
 
-## What it does
+## At a glance
 
-YouTube Insight AI combines a transparent sentiment baseline with optional contextual AI analysis.
+YouTube Insight AI turns comment text into structured sentiment signals. Use the fast, transparent VADER baseline for repeatable analysis, or optionally request Gemini's contextual interpretation for a small batch of comments.
 
-| Workspace | What you can do |
+| Workspace | What it does |
 | --- | --- |
-| **Overview** | Analyze comments, inspect sentiment distribution, search results, and export JSON. |
-| **Text analysis** | Run VADER on comment batches or use Gemini for contextual interpretation. |
-| **CSV analysis** | Upload CSV files for chunked analysis without loading the entire file into Node memory. |
+| **Overview** | Review the latest analysis, sentiment distribution, comment-level results, and exportable data. |
+| **Text analyzer** | Paste comments (one per line) and run VADER or optional Gemini contextual analysis. |
+| **CSV pipeline** | Upload a CSV for chunked Python analysis through a disk-backed streaming proxy. |
 | **Benchmarks** | Compare 10 category corpora and 2 regional sample profiles from the historical research archive. |
-| **Dataset explorer** | Inspect profile methodology and download the associated source CSV. |
+| **Dataset explorer** | Inspect methodology and download the original source CSV for each profile. |
 
-> **Research honesty:** benchmark cards display bundled, precomputed VADER snapshots. They are not live YouTube metrics and do not re-score the original datasets when opened.
+## Features
 
-## Product architecture
+- **Two analysis modes.** VADER provides a fast, deterministic English-language lexical baseline. Gemini is an optional contextual model path for sarcasm, slang, nuance, and topic estimates.
+- **Comment-level results.** Inspect individual classifications, compound scores, and (for Gemini) confidence, nuance notes, and topic labels.
+- **Large CSV workflow.** Uploads are written to a temporary file, streamed to the Python service, processed in chunks, and cleaned up after the request.
+- **Research benchmark explorer.** Browse 12 bundled profiles with precomputed sentiment snapshots and source CSV downloads.
+- **Search and export.** Filter result comments and export the current analysis as JSON.
+- **Responsive interface.** Light and dark themes with a dashboard-style workspace.
+- **Containerized deployment.** Run the web application and Python API together with Docker Compose.
 
-```text
-Browser
-  │
-  ▼
-React + TypeScript + Vite
-  │
-  ▼
-Express application (Node.js :3000)
-  ├── Dashboard and benchmark profile endpoints
-  ├── Optional Gemini contextual analysis
-  ├── Temporary, disk-backed CSV upload handling
-  └── Static production frontend
-  │
-  ▼
-FastAPI service (Python :8000)
-  ├── Text sentiment endpoint
-  ├── Chunked CSV analysis
-  └── VADER sentiment pipeline
+## Product tour
+
+The current interface has five workspaces:
+
+1. **Overview** — analysis summary and result review.
+2. **Text analyzer** — submit a newline-separated comment batch.
+3. **CSV pipeline** — upload a CSV file.
+4. **Benchmarks** — compare the bundled research profiles.
+5. **Dataset explorer** — inspect a profile and download its source data.
+
+> **Screenshots and demo video:** real application captures are intentionally not fabricated. Follow [the screenshot capture guide](docs/SCREENSHOTS.md) to run the project and create reproducible screenshots/GIFs from the actual interface. Contributions of verified captures are welcome.
+
+## Architecture
+
+```mermaid
+flowchart TB
+  U[User / Browser] --> UI[React + TypeScript + Vite]
+  UI --> WEB[Express / Node.js]
+  WEB -->|Text analysis| API[FastAPI / Python]
+  WEB -->|CSV upload stream| API
+  WEB -->|Optional contextual analysis| GEM[Google Gemini API]
+  API --> VADER[VADER sentiment pipeline]
+  WEB --> PROFILES[data/datasets-profiles.json]
+  PROFILES --> CSV[research/archive/*.csv]
+  UI -->|Benchmark profiles and downloads| WEB
+  VADER --> RESULTS[Analysis summary and comment results]
+  RESULTS --> UI
 ```
 
-See [the architecture guide](docs/ARCHITECTURE.md) for request flows and service responsibilities.
+### Service responsibilities
+
+| Layer | Responsibility |
+| --- | --- |
+| React + Vite | Dashboard, input workflows, charts, result filtering, benchmark explorer |
+| Express | Browser-facing routes, health aggregation, Gemini gateway, upload proxy, static hosting |
+| FastAPI | Request validation, text and CSV analysis endpoints |
+| Sentiment pipeline | Comment normalization, VADER scoring, chunk aggregation |
+| Gemini integration | Optional contextual interpretation and strict response validation |
+| Research archive | Original CSV corpora, Jupyter notebooks, and R analysis |
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for request flows, boundaries, and operational details.
+
+## Research benchmarks
+
+The benchmark explorer currently contains **12 bundled profiles**:
+
+- 10 category corpora, including Gaming, Science & Technology, Music, Movies, Pets & Animals, Cooking, Sports, Travel, People & Blogs, and Comedy.
+- 2 regional sample profiles: United Kingdom and United States.
+
+These are **precomputed VADER snapshots** from the historical research files. They are not live YouTube metrics and opening a profile does not re-run analysis against the source CSV.
+
+The regional profiles are documented 4,000-row sample slices. Treat comparisons as exploratory: source coverage, sampling, language, and category composition affect results.
 
 ## Quick start
 
 ### Requirements
 
-- Node.js **20.11+**
-- Python **3.11+**
+- Node.js 20.11+
+- Python 3.11+
 - npm
 - Optional: Docker Compose
-- Optional: Gemini API key for contextual analysis
+- Optional: Gemini API key
 
 ### 1. Start the Python API
 
@@ -81,7 +121,7 @@ python -m pip install -r requirements.txt
 uvicorn youtube_insight.api:app --reload --port 8000
 ```
 
-The API documentation is available at [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs).
+API documentation: [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs).
 
 ### 2. Start the web application
 
@@ -95,7 +135,7 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
-### 3. Optional Gemini configuration
+### 3. Enable Gemini (optional)
 
 Add your key to the server-side `.env` file:
 
@@ -103,15 +143,13 @@ Add your key to the server-side `.env` file:
 GEMINI_API_KEY=your_key_here
 ```
 
-Never put this key in a `VITE_*` variable or commit it to Git. VADER works without Gemini.
+Never put the key in a `VITE_*` variable or commit it. VADER works without Gemini.
 
 ## Docker deployment
 
-The Compose stack starts the FastAPI backend and web service. The web service waits for the backend health check before starting.
-
 ```bash
 cp .env.example .env
-# Add GEMINI_API_KEY to .env only if Gemini is required.
+# Add GEMINI_API_KEY only if Gemini analysis is needed.
 docker compose up --build -d
 ```
 
@@ -120,21 +158,36 @@ Open [http://localhost:3000](http://localhost:3000).
 Useful commands:
 
 ```bash
-docker compose logs -f
 docker compose ps
+docker compose logs -f
 docker compose down
 ```
 
+## API overview
+
+The Python service exposes:
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| `GET` | `/health` | Backend health |
+| `POST` | `/analyze/text` | Analyze a list of comments with VADER |
+| `POST` | `/analyze/csv` | Analyze an uploaded CSV in chunks |
+
+The Express service exposes browser-facing routes including `/api/health`, `/api/analyze/text`, `/api/analyze/csv`, `/api/analyze/gemini`, and benchmark profile/download endpoints.
+
+Interactive API docs are available at `/docs` when the Python service is running.
+
 ## Tests and quality checks
 
-Run the Python suite:
+Run the backend tests:
 
 ```bash
 cd backend
 pytest -q
+cd ..
 ```
 
-Run the TypeScript checks and tests:
+Run the TypeScript tests, type-check, and production build:
 
 ```bash
 npm test
@@ -142,52 +195,86 @@ npm run typecheck
 npm run build
 ```
 
-GitHub Actions runs backend tests, frontend tests, Docker Compose validation, and the production build.
+Validate and build the container stack:
+
+```bash
+docker compose config --quiet
+docker compose build
+```
+
+GitHub Actions runs the backend suite, TypeScript tests, Compose validation, Docker image build, and frontend production build.
 
 ## Repository map
 
-The repository contains two generations of work: the current application and its original research archive. The active application code is grouped by responsibility; historical research assets are documented separately so their existing file paths remain compatible.
+```text
+.
+├── backend/
+│   ├── tests/
+│   └── youtube_insight/
+├── data/
+│   └── datasets-profiles.json
+├── docs/
+├── research/
+│   └── archive/
+│       ├── *.csv
+│       ├── *.ipynb
+│       └── Sentiment Analysis/
+├── server/
+│   └── gemini.ts
+├── src/
+├── tests/
+├── server.ts
+├── docker-compose.yml
+└── README.md
+```
 
-| Path | Purpose |
-| --- | --- |
-| `src/` | React application and interface components |
-| `server.ts`, `server/` | Express server and Gemini integration |
-| `backend/youtube_insight/` | FastAPI endpoints and sentiment pipeline |
-| `backend/tests/`, `tests/` | Python and Node test suites |
-| `data/` | Benchmark profile metadata used by the application |
-| `.github/workflows/` | Continuous integration |
-| `Sentiment Analysis/` and root-level research files | Original R/Jupyter research archive and source datasets |
-| `docs/` | Architecture and repository maintenance guides |
+Historical assets are kept together in `research/archive/`. Benchmark CSV paths are declared in `data/datasets-profiles.json`; the Express download route resolves those paths relative to the repository root and checks path containment. Read [the repository guide](docs/REPOSITORY_GUIDE.md) before changing archive paths.
 
-Read [Repository structure and migration notes](docs/REPOSITORY_GUIDE.md) before moving historical files. The dataset download route currently resolves profile filenames relative to the repository root; changing those paths requires updating the profiles and route together, then testing every download.
+## Methodology and limitations
 
-## Analysis methodology and limitations
-
-- **VADER** is a lexicon-based baseline designed primarily for English social-media text.
-- It can misread sarcasm, idioms, context, and multilingual comments.
-- **Gemini** provides contextual estimates, not ground truth. Review examples before making decisions.
-- Benchmark profiles are fixed research snapshots. Regional profiles represent 4,000-row samples from larger source files.
-- Do not use sentiment percentages as a substitute for representative sampling or qualitative review.
+- **VADER is primarily an English-language baseline.** It can misread sarcasm, idioms, domain-specific language, and multilingual comments.
+- **Gemini results are model estimates, not ground truth.** Review source comments and contextual notes before drawing conclusions.
+- **Benchmarks are fixed research snapshots.** They are not refreshed from YouTube and do not represent a random or necessarily representative sample of all viewers.
+- **Sentiment is not intent.** A positive/negative label does not explain why a person commented or predict their future behavior.
+- **No direct YouTube API ingestion is currently included.** Supply comment text or a supported CSV export.
 
 ## Privacy and security
 
-- Uploaded CSVs are written to the server's operating-system temporary directory and removed after processing.
-- Gemini receives submitted comment text only when the Gemini analysis option is used.
-- Keep API keys and local environment files out of version control.
+- CSV uploads are stored temporarily on the web server and removed after processing.
+- Gemini receives comment text only when the Gemini analysis option is selected.
+- Keep API keys in server-side environment variables.
 - Avoid uploading sensitive personal information.
+- See [SECURITY.md](SECURITY.md) for vulnerability reporting.
+
+## Documentation
+
+- [Architecture](docs/ARCHITECTURE.md)
+- [Repository and data migration guide](docs/REPOSITORY_GUIDE.md)
+- [Screenshot and demo capture guide](docs/SCREENSHOTS.md)
+- [Research archive notes](research/README.md)
+- [Contributing](CONTRIBUTING.md)
+- [Security policy](SECURITY.md)
+
+## Roadmap
+
+- [ ] Capture and publish real screenshots and a short product demo.
+- [ ] Add richer data-quality reporting for skipped/malformed CSV rows.
+- [ ] Add optional YouTube Data API ingestion with explicit quota and consent handling.
+- [ ] Expand multilingual evaluation and benchmark provenance.
+- [ ] Add reproducible benchmark generation scripts.
+
+Roadmap items are proposals, not existing features.
 
 ## Contributing
 
-Start with [CONTRIBUTING.md](CONTRIBUTING.md). Keep changes scoped, preserve public API response contracts, and add regression tests when changing parsing, analysis, or file paths.
-
-## Project status
-
-The `premium-redesign` branch contains the modern full-stack application. Repository modernization is developed on an isolated feature branch before it is proposed for integration. The original `master` branch is kept separate.
+Contributions are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md), open an issue for larger changes, and include regression tests when changing parsing, analysis, API contracts, or file paths.
 
 ---
 
 <div align="center">
 
-**YouTube Insight AI** · Research-aware sentiment analysis
+**YouTube Insight AI** · Research-aware audience sentiment analysis
+
+Built for transparent exploration of comment data.
 
 </div>

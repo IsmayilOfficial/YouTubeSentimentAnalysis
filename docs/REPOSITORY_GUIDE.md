@@ -1,13 +1,10 @@
 # Repository structure and migration guide
 
-## Why the root still contains historical files
+## Why the research archive is separate
 
-This repository grew from a research project into a full-stack application. The root currently contains both:
+This repository grew from a research project into a full-stack application. The active React/TypeScript + Express + FastAPI application stays at the root, while the original notebooks, R Markdown files, and CSV research corpora are organized under `research/archive/`.
 
-- the modern React/TypeScript + Express + FastAPI application; and
-- the original notebooks, R Markdown files, and CSV research corpora.
-
-The older assets are not automatically disposable. Some are linked from the benchmark profile JSON, and notebooks may load neighboring CSV files through relative paths.
+The older assets are retained as source material. Benchmark profiles refer to archived CSV files, and notebooks/R Markdown files depend on neighboring files through relative paths.
 
 ## Current structure
 
@@ -19,8 +16,7 @@ The older assets are not automatically disposable. Some are linked from the benc
 | `tests/` | Application | Node/TypeScript tests |
 | `data/datasets-profiles.json` | Runtime data | Benchmark profile metadata |
 | `.github/` | Project automation | GitHub Actions workflows |
-| `Sentiment Analysis/` | Historical research | Original R files and regional corpora |
-| Root-level `*.ipynb`, `*.Rmd`, and research CSVs | Historical research | Retained at their current paths for compatibility |
+| `research/archive/` | Historical research | Original CSV corpora, Jupyter notebooks, R Markdown files, and neighboring R assets |
 
 ## Safe cleanup policy
 
@@ -42,24 +38,23 @@ Then update all references in the same change and verify:
 - Docker builds still include required runtime data;
 - tests and the production build pass.
 
-## Recommended destination layout for a future migration
-
-This is a target, not a claim that files have already been moved:
+## Current archive layout
 
 ```text
 research/
-  notebooks/
-  r/
-  datasets/
-    category/
-    regional/
+  archive/
+    *.csv
+    *.ipynb
+    United.Rmd
+    Sentiment Analysis/
   README.md
 docs/
   ARCHITECTURE.md
   REPOSITORY_GUIDE.md
+  SCREENSHOTS.md
 ```
 
-When the migration is implemented, the application should use an explicit, validated dataset storage root (for example, `research/datasets/`) rather than relying on arbitrary repository-relative paths. Profile metadata should store a path relative to that root, and the download route should resolve it safely.
+The download route resolves profile paths relative to the repository root and checks path containment. The archive location is explicit in `data/datasets-profiles.json`.
 
 ## Large historical datasets
 
