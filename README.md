@@ -107,6 +107,7 @@ The regional profiles are documented 4,000-row sample slices. Treat comparisons 
 - Python 3.11+
 - npm
 - Optional: Docker Compose
+- Optional: a Google Cloud project with YouTube Data API v3 enabled and a restricted API key
 - Optional: Gemini API key
 
 ### 1. Start the Python API
@@ -149,11 +150,25 @@ GEMINI_API_KEY=your_key_here
 
 Never put the key in a `VITE_*` variable or commit it. VADER works without Gemini.
 
+### Live YouTube search and comments
+
+1. In [Google Cloud Console](https://console.cloud.google.com/), create or select a project and enable **YouTube Data API v3**.
+2. Create an API key and restrict it to the YouTube Data API v3. Public video search, metadata, and public comments use an API key; private channel/account data is not requested.
+3. Add the key to the server-side `.env` file:
+
+```dotenv
+YOUTUBE_API_KEY=your_restricted_key_here
+```
+
+4. Restart the application. Open **Live YouTube**, search for a topic or creator, then choose **Analyze comments** on a result.
+
+The integration retrieves up to 100 top-level comments per video. Search requests consume YouTube's separate `search.list` quota; avoid repeated broad searches. Videos with disabled or unavailable comments cannot be analyzed. The API key is only read by the Python backend and is never sent to the browser.
+
 ## Docker deployment
 
 ```bash
 cp .env.example .env
-# Add GEMINI_API_KEY only if Gemini analysis is needed.
+# Add YOUTUBE_API_KEY for Live YouTube; GEMINI_API_KEY is optional.
 docker compose up --build -d
 ```
 
