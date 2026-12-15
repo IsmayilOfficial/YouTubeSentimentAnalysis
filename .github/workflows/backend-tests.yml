@@ -43,5 +43,7 @@ jobs:
         run: docker compose config --quiet
       - name: Build production Docker images
         run: docker compose build
+      - name: Build Cloud Run production image
+        run: docker build -f Dockerfile.cloudrun -t youtube-insight-ai-cloudrun:ci .
       - name: Type-check and build frontend
         run: npm run build

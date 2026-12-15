@@ -1,0 +1,86 @@
+name: Deploy YouTube Insight AI to Cloud Run
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: production-cloud-run
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ secrets.GCP_DEPLOY_SERVICE_ACCOUNT }}
+
+      - name: Set up gcloud
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Enable required services
+        env:
+          PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
+        run: |
+          gcloud config set project "$PROJECT_ID"
+          gcloud services enable run.googleapis.com artifactregistry.googleapis.com cloudbuild.googleapis.com secretmanager.googleapis.com sts.googleapis.com iamcredentials.googleapis.com
+
+      - name: Create image repository if needed
+        env:
+          PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
+          REGION: ${{ vars.GCP_REGION || 'europe-west1' }}
+        run: |
+          gcloud artifacts repositories describe youtube-insight-ai --location "$REGION" >/dev/null 2>&1 || \
+            gcloud artifacts repositories create youtube-insight-ai \
+              --repository-format=docker \
+              --location="$REGION" \
+              --description="YouTube Insight AI production images"
+
+      - name: Build production image
+        env:
+          PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
+          REGION: ${{ vars.GCP_REGION || 'europe-west1' }}
+        run: |
+          IMAGE="$REGION-docker.pkg.dev/$PROJECT_ID/youtube-insight-ai/app:$GITHUB_SHA"
+          gcloud builds submit --tag "$IMAGE" --file Dockerfile.cloudrun .
+          echo "IMAGE=$IMAGE" >> "$GITHUB_ENV"
+
+      - name: Deploy server-side application
+        env:
+          PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
+          REGION: ${{ vars.GCP_REGION || 'europe-west1' }}
+        run: |
+          gcloud run deploy youtube-insight-ai \
+            --project "$PROJECT_ID" \
+            --region "$REGION" \
+            --platform managed \
+            --image "$IMAGE" \
+            --allow-unauthenticated \
+            --port 8080 \
+            --memory 1Gi \
+            --cpu 1 \
+            --min 0 \
+            --max 3 \
+            --set-env-vars "NODE_ENV=production,FASTAPI_BACKEND_URL=http://127.0.0.1:8000,MAX_UPLOAD_MB=50" \
+            --set-secrets "YOUTUBE_API_KEY=youtube-api-key:latest"
+
+      - name: Verify deployed service
+        env:
+          PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
+          REGION: ${{ vars.GCP_REGION || 'europe-west1' }}
+        run: |
+          URL="$(gcloud run services describe youtube-insight-ai --project "$PROJECT_ID" --region "$REGION" --format='value(status.url)')"
+          echo "Deployed URL: $URL"
+          curl --fail --retry 10 --retry-delay 5 "$URL/api/health"
+          echo "$URL" >> "$GITHUB_STEP_SUMMARY"

@@ -164,6 +164,22 @@ YOUTUBE_API_KEY=your_restricted_key_here
 
 The integration retrieves up to 100 top-level comments per video. Search requests consume YouTube's separate `search.list` quota; avoid repeated broad searches. Videos with disabled or unavailable comments cannot be analyzed. The API key is only read by the Python backend and is never sent to the browser.
 
+## Hosted deployment (no local machine required)
+
+The production deployment runs both the Express web server and FastAPI in one managed
+Google Cloud Run service. The YouTube key is read from Google Secret Manager, not from
+your browser or a local `.env` file. Once the one-time Google Cloud and GitHub setup is
+complete, pushes to `master` deploy automatically.
+
+See **[Google Cloud Run deployment guide](docs/CLOUD_RUN_DEPLOYMENT.md)** for billing,
+Workload Identity Federation, service-account permissions, Secret Manager setup, and
+GitHub Actions configuration. The live service URL is published in the deployment
+workflow summary.
+
+Cloud Run may scale to zero when idle; the website remains hosted and starts an
+instance when a request arrives. Local Docker Compose instructions below are only for
+development or self-hosting outside Cloud Run.
+
 ## Docker deployment
 
 ```bash
@@ -255,13 +271,13 @@ Historical assets are kept together in `research/archive/`. Benchmark CSV paths 
 - **Gemini results are model estimates, not ground truth.** Review source comments and contextual notes before drawing conclusions.
 - **Benchmarks are fixed research snapshots.** They are not refreshed from YouTube and do not represent a random or necessarily representative sample of all viewers.
 - **Sentiment is not intent.** A positive/negative label does not explain why a person commented or predict their future behavior.
-- **No direct YouTube API ingestion is currently included.** Supply comment text or a supported CSV export.
+- **YouTube ingestion is read-only and public-data only.** Private account data and channel-owner analytics require a separate OAuth flow and are not included.
 
 ## Privacy and security
 
 - CSV uploads are stored temporarily on the web server and removed after processing.
 - Gemini receives comment text only when the Gemini analysis option is selected.
-- Keep API keys in server-side environment variables.
+- Keep API keys in server-side environment variables or a managed secret store such as Google Secret Manager.
 - Avoid uploading sensitive personal information.
 - See [SECURITY.md](SECURITY.md) for vulnerability reporting.
 
@@ -278,7 +294,7 @@ Historical assets are kept together in `research/archive/`. Benchmark CSV paths 
 
 - [ ] Capture and publish real screenshots and a short product demo.
 - [ ] Add richer data-quality reporting for skipped/malformed CSV rows.
-- [ ] Add optional YouTube Data API ingestion with explicit quota and consent handling.
+- [x] Add read-only YouTube Data API v3 ingestion for public videos and comments.
 - [ ] Expand multilingual evaluation and benchmark provenance.
 - [ ] Add reproducible benchmark generation scripts.
 
