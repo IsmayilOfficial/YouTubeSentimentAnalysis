@@ -6,7 +6,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { randomUUID } from 'node:crypto';
 import { createServer as createViteServer } from 'vite';
-import { analyzeTextWithGemini } from './server/gemini.ts';
+import { analyzeTextWithGemini, validateGeminiComments } from './server/gemini.ts';
 import fs from 'node:fs';
 
 const app = express();
@@ -122,10 +122,15 @@ app.post('/api/analyze/gemini', async (req, res) => {
     if (!Array.isArray(comments) || comments.length === 0) {
       return res.status(422).json({ error: 'Provide a non-empty array of comments.' });
     }
-    if (comments.some((item: unknown) => typeof item !== 'string')) {
-      return res.status(422).json({ error: 'Every comment must be a text string.' });
+    let validatedComments: string[];
+    try {
+      validatedComments = validateGeminiComments(comments);
+    } catch (error) {
+      return res.status(422).json({
+        error: error instanceof Error ? error.message : 'Invalid Gemini comment payload.',
+      });
     }
-    const result = await analyzeTextWithGemini(comments);
+    const result = await analyzeTextWithGemini(validatedComments);
     return res.json(result);
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Gemini analysis failed.';
