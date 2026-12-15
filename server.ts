@@ -122,10 +122,10 @@ app.post('/api/analyze/gemini', async (req, res) => {
     if (!Array.isArray(comments) || comments.length === 0) {
       return res.status(422).json({ error: 'Provide a non-empty array of comments.' });
     }
-    if (comments.length > 60) {
-      return res.status(422).json({ error: 'Gemini contextual analysis is limited to 60 comments per request.' });
+    if (comments.some((item: unknown) => typeof item !== 'string')) {
+      return res.status(422).json({ error: 'Every comment must be a text string.' });
     }
-    const result = await analyzeTextWithGemini(comments.map((item: unknown) => String(item ?? '')));
+    const result = await analyzeTextWithGemini(comments);
     return res.json(result);
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Gemini analysis failed.';
