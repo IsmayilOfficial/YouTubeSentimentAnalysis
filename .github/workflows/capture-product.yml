@@ -1,0 +1,71 @@
+name: Capture product screenshots
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: product-captures
+  cancel-in-progress: false
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out master
+        uses: actions/checkout@v4
+        with:
+          ref: master
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install browser automation
+        run: |
+          npm install
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Start the real application stack
+        run: |
+          docker compose up --build -d
+          for attempt in $(seq 1 60); do
+            if curl --fail --silent http://127.0.0.1:3000/api/health >/dev/null; then
+              break
+            fi
+            sleep 3
+          done
+          curl --fail http://127.0.0.1:3000/api/health
+      - name: Capture screenshots and demo GIF
+        run: node scripts/capture-product.mjs
+      - name: Publish authentic captures to master
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/media/*.png docs/media/demo.gif
+          if git diff --cached --quiet; then
+            echo "No screenshot changes to publish."
+            exit 0
+          fi
+          git commit -m "docs: add authentic application screenshots and demo"
+          git push origin HEAD:master
+      - name: Upload screenshots as workflow artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: youtube-insight-ai-product-captures
+          path: docs/media/
+          if-no-files-found: ignore
+      - name: Show application logs on failure
+        if: failure()
+        run: docker compose logs --no-color
+      - name: Stop application stack
+        if: always()
+        run: docker compose down -v
